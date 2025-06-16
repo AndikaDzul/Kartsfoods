@@ -1,0 +1,48 @@
+.route-link-exact-active {
+    font-weight: bold;
+    
+}
+#app {
+    font-family: 'Montserrat', sans-serif;
+}
+.poppins-thin {
+  font-family: "Poppins", sans-serif;
+  font-weight: 100;
+  font-style: normal;
+}
+
+.btn-succes {
+    background-color: #6ee4a9;
+
+}
+
+
+.badge-succes {
+    background-color: #38d285;
+    
+}
+.card-product {
+    border-radius: 15px;
+
+}
+.card-img-top {
+
+    border-top-right-radius: 15px;
+    border-top-left-radius: 15px;
+
+}
+.breadcrumb {
+    background-color: transparent;
+    padding: 0;
+
+}
+
+.breadcrumb-item.active {
+
+    font-weight: bold;
+    color: black;
+}
+
+.img-fluid {
+    border-radius: 15px;
+}
