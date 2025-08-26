@@ -1,9 +1,14 @@
 <template>
   <div class="container mt-5">
-    <h3>Keranjang Belanja</h3>
+    <h3>🛒 Keranjang Belanja</h3>
 
-    <!-- Tabel Produk -->
-    <table class="table table-bordered">
+    <!-- Keranjang Kosong -->
+    <div v-if="cart.length === 0" class="alert alert-warning">
+      Keranjang masih kosong.
+    </div>
+
+    <!-- Tabel Keranjang -->
+    <table v-if="cart.length > 0" class="table table-bordered">
       <thead>
         <tr>
           <th>Produk</th>
@@ -16,50 +21,63 @@
         <tr v-for="item in cart" :key="item.id">
           <td>{{ item.nama }}</td>
           <td>{{ item.jumlah }}</td>
-          <td>Rp {{ item.harga }}</td>
-          <td>Rp {{ item.harga * item.jumlah }}</td>
+          <td>{{ formatRupiah(item.harga) }}</td>
+          <td>{{ formatRupiah(item.harga * item.jumlah) }}</td>
         </tr>
       </tbody>
     </table>
 
-    <!-- Total dan tombol beli -->
-    <div class="text-end mb-3">
-      <h5>Total Semua: Rp {{ totalHarga }}</h5>
-    </div>
+    <!-- Total -->
+    <h5 v-if="cart.length > 0" class="text-end mb-3">
+      Total Semua: {{ formatRupiah(totalHarga) }}
+    </h5>
 
-    <div class="text-end">
-      <button class="btn btn-primary me-2" @click="beliSekarang" :disabled="cart.length === 0">
-        🛒 Beli Sekarang
+    <!-- Pilih Metode Pembayaran -->
+    <div v-if="cart.length > 0" class="mb-3">
+      <label><strong>Metode Pembayaran</strong></label>
+      <select v-model="metodePembayaran" class="form-select">
+        <option disabled value="">-- Pilih --</option>
+        <option>DANA</option>
+        <option>OVO</option>
+        <option>GoPay</option>
+        <option>Transfer Bank</option>
+        <option>COD</option>
+        <option>QRIS</option>
+      </select>
+
+      <!-- Input No Rek / HP -->
+      <div v-if="metodePembayaran !== 'COD' && metodePembayaran !== 'QRIS'" class="mt-2">
+        <input v-model="nomorRekening" type="text" class="form-control" placeholder="Masukkan no HP / rekening"/>
+      </div>
+
+      <!-- QRIS -->
+      <div v-if="metodePembayaran === 'QRIS'" class="mt-3 text-center">
+        <p>Scan QR ini untuk membayar:</p>
+        <img :src="qrisUrl" alt="QRIS" class="img-fluid" style="max-width: 250px;"/>
+      </div>
+
+      <!-- Tombol Beli -->
+      <button class="btn btn-primary mt-3"
+              @click="beliSekarang"
+              :disabled="!metodePembayaran || (metodePembayaran !== 'COD' && metodePembayaran !== 'QRIS' && !nomorRekening)">
+        ✅ Beli Sekarang
       </button>
     </div>
 
-    <!-- Alert sukses -->
-    <div v-if="pesanBerhasil" class="alert alert-success mt-3">
-      ✅ Pesanan berhasil dibeli!
-    </div>
-
-    <!-- STRUK -->
-    <div v-if="struk" id="struk" class="mt-4 p-4 border" style="background: #f8f9fa; font-family: monospace;">
-      <h5 class="text-center">STRUK PEMBELIAN</h5>
+    <!-- Struk -->
+    <div v-if="struk" class="mt-4 p-4 border rounded" style="background: #f8f9fa; font-family: monospace;">
+      <h5 class="text-center">🧾 STRUK PEMBELIAN</h5>
       <p>Tanggal: {{ struk.waktu }}</p>
-      <hr />
-      <div v-for="(item, index) in struk.items" :key="index">
-        <p>
-          {{ item.nama }} x{{ item.jumlah }} @Rp{{ item.harga }} <br />
-          Total: Rp{{ item.harga * item.jumlah }}
-        </p>
+      <p>Metode: {{ struk.metode }}</p>
+      <p v-if="struk.noRekening">No: {{ struk.noRekening }}</p>
+      <hr/>
+      <div v-for="(item, i) in struk.items" :key="i">
+        {{ item.nama }} x{{ item.jumlah }} = {{ formatRupiah(item.harga * item.jumlah) }}
       </div>
-      <hr />
-      <h6>Total Bayar: Rp {{ struk.total }}</h6>
-      <p class="text-center mt-3">-- Terima Kasih --</p>
-
-      <div class="text-end">
-        <button class="btn btn-secondary mt-3 me-2" @click="printStruk">
-          🖨 Cetak Struk
-        </button>
-        <button class="btn btn-outline-secondary mt-3" @click="kembali">
-          ⬅ Kembali
-        </button>
+      <hr/>
+      <h6>Total Bayar: {{ formatRupiah(struk.total) }}</h6>
+      <div class="text-end mt-3">
+        <button class="btn btn-secondary me-2" @click="printStruk">🖨 Cetak Struk</button>
       </div>
     </div>
   </div>
@@ -70,55 +88,78 @@ export default {
   name: "CartPage",
   data() {
     return {
-      cart: [],
-      pesanBerhasil: false,
+      cart: JSON.parse(localStorage.getItem('cart')) || [],
+      metodePembayaran: '',
+      nomorRekening: '',
       struk: null,
+      // Ganti sesuai path QRIS Anda
+      qrisUrl: require('@/assets/images/qris.png'),
+      // IP backend lokal agar bisa diakses HP/Laptop lain
+      backendUrl: 'http://192.168.1.100:3000' // Ganti sesuai IP server/backend
     };
   },
   computed: {
     totalHarga() {
       return this.cart.reduce((total, item) => total + item.harga * item.jumlah, 0);
-    },
-  },
-  created() {
-    this.cart = JSON.parse(localStorage.getItem("cart")) || [];
+    }
   },
   methods: {
-    beliSekarang() {
-      if (this.cart.length === 0) {
-        alert("Keranjang masih kosong.");
-        return;
-      }
+    formatRupiah(x) {
+      return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR' }).format(x);
+    },
 
-      const pembelian = {
-        items: this.cart,
-        total: this.totalHarga,
-        waktu: new Date().toLocaleString(),
+    async beliSekarang() {
+      if (!this.metodePembayaran) return alert("Pilih metode pembayaran!");
+      if (this.metodePembayaran !== 'COD' && this.metodePembayaran !== 'QRIS' && !this.nomorRekening)
+        return alert("Masukkan nomor HP / rekening!");
+
+      const orderData = {
+        customerName: "uday",
+        amount: this.totalHarga,
+        email: "boim@example.com",
+        phone: this.nomorRekening,
+        metodePembayaran: this.metodePembayaran,
+        items: this.cart
       };
 
-      localStorage.setItem("lastPurchase", JSON.stringify(pembelian));
-      localStorage.removeItem("cart");
+      try {
+        // Simpan order ke backend
+        const res = await fetch(`${this.backendUrl}/orders`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(orderData)
+        });
 
-      this.struk = pembelian;
-      this.cart = [];
-      this.pesanBerhasil = true;
+        if (!res.ok) throw new Error("Gagal membuat order");
+        await res.json();
+
+        // Tampilkan struk
+        this.struk = {
+          items: this.cart,
+          total: this.totalHarga,
+          waktu: new Date().toLocaleString(),
+          metode: this.metodePembayaran,
+          noRekening: this.metodePembayaran === 'COD' ? null : this.nomorRekening
+        };
+
+        // Kosongkan keranjang
+        localStorage.removeItem('cart');
+        this.cart = [];
+      } catch (err) {
+        console.error(err);
+        alert("Terjadi kesalahan, backend mungkin tidak berjalan");
+      }
     },
 
     printStruk() {
-      const printContent = document.getElementById("struk").innerHTML;
-      const originalContent = document.body.innerHTML;
-
-      document.body.innerHTML = printContent;
       window.print();
-      document.body.innerHTML = originalContent;
-      window.location.reload(); // reload agar kembali normal
-    },
-
-    kembali() {
-      this.$router.go(-1); // kembali ke halaman sebelumnya
-      // Atau jika mau ke halaman khusus:
-      // this.$router.push('/menu');
-    },
-  },
-};
+    }
+  }
+}
 </script>
+
+<style scoped>
+.table th, .table td {
+  vertical-align: middle;
+}
+</style>
