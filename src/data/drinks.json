@@ -23,6 +23,14 @@
       "harga": 12000,
       "is_ready": true,
       "gambar": "nasi-rames.jpg"
+    },
+    {
+      "id": 11,
+      "kode": "M-02",
+      "nama": "Es Jeruk",
+      "harga": 6000,
+      "is_ready": true,
+      "gambar": "es-jeruk.jpg"
     }
   ],
   "products": [
@@ -97,6 +105,22 @@
       "harga": 18000,
       "is_ready": true,
       "gambar": "lontong-opor-ayam.jpg"
+    },
+    {
+      "id": 10,
+      "kode": "K-10",
+      "nama": "Es Teh",
+      "harga": 4000,
+      "is_ready": true,
+      "gambar": "es-teh.jpg"
+    },
+    {
+      "id": 11,
+      "kode": "M-02",
+      "nama": "Es Jeruk",
+      "harga": 6000,
+      "is_ready": true,
+      "gambar": "es-jeruk.jpg"
     }
   ],
   "keranjangs": [
@@ -147,4 +171,4 @@
       "id": 1
     }
   ]
-} 
+}
