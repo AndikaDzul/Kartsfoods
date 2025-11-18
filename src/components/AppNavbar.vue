@@ -2,7 +2,8 @@
   <div>
     <nav class="navbar navbar-expand-lg navbar-light bg-light shadow-sm">
       <div class="container">
-        <router-link class="navbar-brand fw-bold" to="/home">🍽 Kulineran</router-link>
+        <router-link class="navbar-brand fw-bold" to="/home">🥗 Kulineran</router-link>
+
         <button
           class="navbar-toggler"
           type="button"
@@ -49,6 +50,7 @@
               >
                 👤 {{ user.name || user.email }}
               </a>
+
               <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="navbarDropdown">
                 <li>
                   <router-link class="dropdown-item" to="/profile">👤 Profil Saya</router-link>
@@ -59,18 +61,20 @@
                 <li>
                   <router-link class="dropdown-item" to="/scan">📷 Scan Barcode</router-link>
                 </li>
+
+                <!-- 🔹 Menu Login Kasir -->
                 <li>
-                  <router-link
-                    class="dropdown-item"
-                    to="/sales-report"
-                    @click.prevent="fetchSalesReport"
-                  >
-                    💰 Laporan Penjualan
+                  <router-link class="dropdown-item" to="/login-cashier">
+                    👨‍💼 Login Kasir
                   </router-link>
                 </li>
+
                 <li><hr class="dropdown-divider" /></li>
+
                 <li>
-                  <button class="dropdown-item text-danger" @click="logout">🚪 Logout</button>
+                  <button class="dropdown-item text-danger" @click="logout">
+                    🚪 Logout
+                  </button>
                 </li>
               </ul>
             </li>
@@ -99,26 +103,28 @@ export default {
       cartCount: 0,
       user: null,
       loading: false,
-      salesReport: [],
-      backendUrl: "http://192.168.1.5:3000",
+      backendUrl: "http://192.168.100.33:3000",
     };
   },
+
   created() {
     this.loadUser();
     this.updateCartCount();
     window.addEventListener("storage", this.updateCartCount);
     this.restoreBackground();
-    if (this.user) this.fetchSalesReport();
   },
+
   methods: {
     loadUser() {
       const userData = localStorage.getItem("user");
       if (userData) this.user = JSON.parse(userData);
     },
+
     updateCartCount() {
       const cart = JSON.parse(localStorage.getItem("cart")) || [];
       this.cartCount = cart.reduce((total, item) => total + item.jumlah, 0);
     },
+
     async logout() {
       this.loading = true;
       setTimeout(() => {
@@ -130,30 +136,18 @@ export default {
         this.$router.push("/login");
       }, 1000);
     },
+
     setBackground(color) {
       document.body.style.backgroundColor = color;
       localStorage.setItem("bgColor", color);
     },
+
     restoreBackground() {
       const savedColor = localStorage.getItem("bgColor");
       if (savedColor) document.body.style.backgroundColor = savedColor;
     },
-    async fetchSalesReport() {
-      try {
-        this.loading = true;
-        const res = await fetch(`${this.backendUrl}/orders`);
-        if (!res.ok) throw new Error("Gagal mengambil laporan penjualan");
-        const data = await res.json();
-        this.salesReport = data;
-        console.log("Laporan Penjualan:", this.salesReport);
-      } catch (err) {
-        console.error(err);
-        alert("⚠ Terjadi kesalahan saat mengambil laporan penjualan!");
-      } finally {
-        this.loading = false;
-      }
-    },
   },
+
   beforeUnmount() {
     window.removeEventListener("storage", this.updateCartCount);
   },

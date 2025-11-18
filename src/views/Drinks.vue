@@ -9,7 +9,7 @@
 
     <!-- Judul -->
     <h2>Daftar <strong>Minuman</strong></h2>
-
+  
     <!-- Input Pencarian -->
     <div class="row mt-3">
       <div class="col">
@@ -125,7 +125,7 @@ export default {
       window.dispatchEvent(new Event("storage")); 
       alert(`${drink.nama} ditambahkan ke keranjang 🛒`);
       
-      // reset jumlah & keterangan
+      // reset jumlah & keterangannan
       drink.jumlah = 1;
       drink.keterangan = "";
     },

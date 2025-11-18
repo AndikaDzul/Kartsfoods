@@ -34,22 +34,27 @@
         </div>
       </div>
 
-      <div v-if="product" class="row mt-3">
-        <div class="col-md-6">
+      <!-- Detail Produk -->
+      <div v-if="product" class="row mt-3 align-items-center">
+        <!-- Gambar Produk -->
+        <div class="col-md-6 text-center">
           <img
             :src="require(`@/assets/images/${product.gambar}`)"
             :alt="product.nama"
-            width="500"
-            class="shadow-lg rounded"
+            class="img-fluid rounded shadow-lg border"
+            style="max-width: 450px; object-fit: cover;"
           />
         </div>
-        <div class="col-md-6">
+
+        <!-- Info Produk -->
+        <div class="col-md-6 mt-4 mt-md-0">
           <h2><strong>{{ product.nama }}</strong></h2>
           <hr />
           <h4>Harga : <strong>Rp. {{ product.harga }}</strong></h4>
+
           <form @submit.prevent="submitOrder">
             <div class="form-group">
-              <label for="jumlah_pemesanan">Jumlah Pesan</label>
+              <label for="jumlah_pemesanan">Jumlah Pedsan</label>
               <input
                 v-model="order.jumlah"
                 type="number"
@@ -57,16 +62,26 @@
                 class="form-control"
               />
             </div>
+
             <div class="form-group mt-3">
-              <label for="keterangan">Keterangan</label>
+              <label for="no_meja">Nomor Medja</label>
+              <select v-model="order.noMeja" class="form-control">
+                <option disabled value="">Pilih nomor meja</option>
+                <option v-for="n in totalMeja" :key="n" :value="n">Meja {{ n }}</option>
+              </select>
+            </div>
+
+            <div class="form-group mt-3">
+              <label for="keterangan">Keterangdan</label>
               <textarea
                 v-model="order.keterangan"
                 class="form-control"
                 placeholder="Keterangan spt : Pedas, Nasi Setengah .."
               ></textarea>
             </div>
+
             <br />
-            <button type="submit" class="btn btn-success me-2">
+            <button type="submit" class="btn btn-success me-2" :disabled="!order.noMeja">
               <i class="fas fa-shopping-cart"></i> Pesan
             </button>
             <router-link to="/" class="btn btn-secondary">
@@ -75,6 +90,8 @@
           </form>
         </div>
       </div>
+
+      <!-- Produk Tidak Ditemukan -->
       <div v-else class="text-center my-5">
         <h4>Produk tidak ditemukan</h4>
         <router-link to="/" class="btn btn-secondary mt-3">
@@ -90,17 +107,13 @@ import Navbar from "@/components/AppNavbar.vue";
 
 export default {
   name: "FoodDetail",
-  components: {
-    Navbar,
-  },
+  components: { Navbar },
   data() {
     return {
-      menuType: "foods", // default
+      menuType: "foods",
       product: null,
-      order: {
-        jumlah: 1,
-        keterangan: "",
-      },
+      order: { jumlah: 1, keterangan: "", noMeja: "" },
+      totalMeja: 20, // total meja di restoran
       allFoods: [
         { id: 1, nama: "Sate Ayam", harga: 16000, gambar: "sate-ayam.jpg" },
         { id: 2, nama: "Nasi Goreng Telor", harga: 14000, gambar: "nasi-goreng-telor.jpg" },
@@ -118,16 +131,12 @@ export default {
       ],
     };
   },
-  created() {
+  created() { 
     this.loadProduct();
   },
   watch: {
-    "$route.params.id"() {
-      this.loadProduct();
-    },
-    "$route.params.type"() {
-      this.loadProduct();
-    },
+    "$route.params.id"() { this.loadProduct(); },
+    "$route.params.type"() { this.loadProduct(); },
   },
   methods: {
     loadProduct() {
@@ -141,10 +150,30 @@ export default {
       }
     },
     submitOrder() {
+      if (!this.order.noMeja) {
+        alert("Pilih nomor meja terlebih dahulu!");
+        return;
+      }
+
       alert(
-        `Pesan: ${this.product.nama}\nJumlah: ${this.order.jumlah}\nKeterangan: ${this.order.keterangan}`
+        `Pesan: ${this.product.nama}\nJumlah: ${this.order.jumlah}\nNomor Meja: ${this.order.noMeja}\nKeterangan: ${this.order.keterangan}`
       );
+
+      // Reset order
+      this.order.jumlah = 1;
+      this.order.keterangan = "";
+      this.order.noMeja = "";
     },
   },
 };
 </script>
+
+<style scoped>
+.food-detail img {
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.food-detail img:hover {
+  transform: scale(1.03);
+  box-shadow: 0 0 20px rgba(0,0,0,0.25);
+}
+</style>

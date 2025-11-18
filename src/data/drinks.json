@@ -84,6 +84,14 @@
     },
     {
       "id": 7,
+      "kode": "K-06",
+      "nama": "Pangsit Ayam",
+      "harga": 10000,
+      "is_ready": true,
+      "gambar": "pangst.jpg"
+    },
+    {
+      "id": 7,
       "kode": "K-07",
       "nama": "Pangsit 6 pcs",
       "harga": 5000,

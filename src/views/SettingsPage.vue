@@ -2,41 +2,56 @@
   <div class="container mt-5 p-4 rounded shadow-sm" style="max-width: 500px; background-color: white;">
     <!-- Tombol Kembali -->
     <button class="btn btn-secondary mb-4" @click="goBack">
-      ← Kembali
+      ← {{ texts.back }}
     </button>
 
-    <h2 class="mb-4 text-center">Pengaturan Akun & Latar</h2>
+    <h2 class="mb-4 text-center">{{ texts.title }}</h2>
 
     <!-- Pengaturan Warna Latar -->
     <div class="mb-4">
-      <h5>Warna Latar</h5>
-      <button class="btn btn-warning me-2" @click="setBackground('yellow')">Kuning</button>
-      <button class="btn btn-primary me-2" @click="setBackground('blue')">Biru</button>
-      <button class="btn btn-light border" @click="setBackground('white')">Putih</button>
+      <h5>{{ texts.bgColor }}</h5>
+      <button
+        class="btn me-2"
+        :class="{'btn-warning': true, active: bgColor==='yellow'}"
+        @click="setBackground('yellow')"
+      >
+        {{ texts.yellow }}
+      </button>
+      <button
+        class="btn me-2"
+        :class="{'btn-primary': true, active: bgColor==='blue'}"
+        @click="setBackground('blue')"
+      >
+        {{ texts.blue }}
+      </button>
+      <button
+        class="btn btn-light border"
+        :class="{active: bgColor==='white'}"
+        @click="setBackground('white')"
+      >
+        {{ texts.white }}
+      </button>
     </div>
 
     <hr>
 
-    <!-- Ubah Email -->
-    <div class="mb-3">
-      <h5>Ubah Email</h5>
-      <input type="email" v-model="email" class="form-control mb-2" />
-      <button class="btn btn-success w-100" @click="updateEmail">Simpan Email</button>
-    </div>
-
-    <!-- Ubah Password -->
-    <div class="mb-3">
-      <h5>Ubah Password</h5>
-      <input type="password" v-model="password" placeholder="Password Baru" class="form-control mb-2" />
-      <button class="btn btn-success w-100" @click="updatePassword">Simpan Password</button>
-    </div>
-
-    <hr>
-
-    <!-- Tampilkan isi localStorage -->
-    <div class="mt-4">
-      <h5>📦 Data LocalStorage</h5>
-      <pre>{{ localStorageData }}</pre>
+    <!-- Pengaturan Bahasa -->
+    <div class="mb-4">
+      <h5>{{ texts.language }}</h5>
+      <button
+        class="btn me-2"
+        :class="{'btn-outline-primary': true, active: language==='id'}"
+        @click="setLanguage('id')"
+      >
+        🇮🇩 Indonesia
+      </button>
+      <button
+        class="btn btn-outline-secondary"
+        :class="{active: language==='en'}"
+        @click="setLanguage('en')"
+      >
+        🇬🇧 English
+      </button>
     </div>
   </div>
 </template>
@@ -46,33 +61,42 @@ export default {
   name: "SettingsPage",
   data() {
     return {
-      email: "",
-      password: "",
-      user: null,
-      localStorageData: {}, // untuk menampilkan isi localStorage
+      language: "id",
+      bgColor: "white",
+      texts: {},
+      translations: {
+        id: {
+          back: "Kembali",
+          title: "Pengaturan Latar",
+          bgColor: "Warna Latar",
+          yellow: "Kuning",
+          blue: "Biru",
+          white: "Putih",
+          language: "Bahasa",
+        },
+        en: {
+          back: "Back",
+          title: "Background Settings",
+          bgColor: "Background Color",
+          yellow: "Yellow",
+          blue: "Blue",
+          white: "White",
+          language: "Language",
+        },
+      },
     };
   },
   mounted() {
-    // Ambil data user dari localStorage (dummy user)
-    const userData = localStorage.getItem("user");
-    if (userData) {
-      this.user = JSON.parse(userData);
-      this.email = this.user.email;
-    } else {
-      // Jika belum ada, buat dummy user
-      this.user = { email: "user@example.com", password: "123456" };
-      localStorage.setItem("user", JSON.stringify(this.user));
-      this.email = this.user.email;
-    }
+    // Restore bahasa sebelumnya
+    const savedLang = localStorage.getItem("language");
+    if (savedLang) this.language = savedLang;
 
     // Restore warna latar sebelumnya
-    this.restoreBackground();
+    const savedBg = localStorage.getItem("bgColor");
+    if (savedBg) this.bgColor = savedBg;
 
-    // Default body background
-    document.body.style.backgroundColor = '#f8f9fa';
-
-    // Tampilkan storage saat pertama kali load
-    this.refreshLocalStorage();
+    this.updateTexts();
+    this.applyBackground();
   },
   methods: {
     goBack() {
@@ -81,43 +105,38 @@ export default {
 
     // Ganti warna latar
     setBackground(color) {
-      document.body.style.backgroundColor = color;
+      this.bgColor = color;
       localStorage.setItem("bgColor", color);
-      this.refreshLocalStorage();
-    },
-    restoreBackground() {
-      const savedColor = localStorage.getItem("bgColor");
-      if (savedColor) document.body.style.backgroundColor = savedColor;
+      this.applyBackground();
     },
 
-    // Update email tanpa backend
-    updateEmail() {
-      if (!this.email) return alert("Email tidak boleh kosong");
-      this.user.email = this.email;
-      localStorage.setItem("user", JSON.stringify(this.user));
-      alert("Email berhasil diperbarui (disimpan di localStorage)");
-      this.refreshLocalStorage();
+    applyBackground() {
+      document.body.style.backgroundColor = this.bgColor;
     },
 
-    // Update password tanpa backend
-    updatePassword() {
-      if (!this.password) return alert("Password tidak boleh kosong");
-      this.user.password = this.password;
-      localStorage.setItem("user", JSON.stringify(this.user));
-      this.password = "";
-      alert("Password berhasil diperbarui (disimpan di localStorage)");
-      this.refreshLocalStorage();
+    // Ganti bahasa
+    setLanguage(lang) {
+      this.language = lang;
+      localStorage.setItem("language", lang);
+      this.updateTexts();
     },
 
-    // Ambil ulang isi localStorage
-    refreshLocalStorage() {
-      const data = {};
-      for (let i = 0; i < localStorage.length; i++) {
-        const key = localStorage.key(i);
-        data[key] = localStorage.getItem(key);
-      }
-      this.localStorageData = data;
+    // Update teks sesuai bahasa
+    updateTexts() {
+      this.texts = this.translations[this.language];
     },
   },
 };
 </script>
+
+<style scoped>
+.container {
+  background-color: white;
+}
+
+/* Highlight tombol aktif */
+button.active {
+  opacity: 0.8;
+  transform: scale(1.05);
+}
+</style>

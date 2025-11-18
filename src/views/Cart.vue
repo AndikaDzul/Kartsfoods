@@ -1,37 +1,48 @@
 <template>
-  <div class="container mt-5">
-    <h3>🛒 Keranjang Belanja</h3>
-    <div v-if="cart.length === 0" class="alert alert-warning">Keranjang masih kosong.</div>
-<!-- Tambahkan ini tepat di atas judul halaman -->
-<div class="mb-3">
-  <button class="btn btn-secondary" @click="$router.back()">⬅️ Kembali</button>
-</div>
+  <div class="container mt-5 cart-page">
+    <!-- Judul & Keranjang -->
+    <h3 class="mb-4 text-center">🛒 Keranjang Belanja</h3>
 
-    <table v-if="cart.length > 0" class="table table-bordered">
-      <thead>
-        <tr>
-          <th>Produk</th>
-          <th>Jumlah</th>
-          <th>Harga</th>
-          <th>Total</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr v-for="item in cart" :key="item.id">
-          <td>{{ item.nama }}</td>
-          <td>{{ item.jumlah }}</td>
-          <td>{{ formatRupiah(item.harga) }}</td>
-          <td>{{ formatRupiah(item.harga * item.jumlah) }}</td>
-        </tr>
-      </tbody>
-    </table>
+    <div v-if="cart.length === 0" class="alert alert-warning text-center shadow-sm">
+      Keranjang masih kosong. 🍽️
+    </div>
 
-    <h5 v-if="cart.length > 0" class="text-end mb-3">Total Semua: {{ formatRupiah(totalHarga) }}</h5>
+    <div class="mb-3 text-start">
+      <button class="btn btn-outline-dark" @click="$router.back()">⬅️ Kembali</button>
+    </div>
 
-    <div v-if="cart.length > 0" class="mb-3">
-      <label><strong>Metode Pembayaran</strong></label>
-      <select v-model="metodePembayaran" class="form-select">
-        <option disabled value="">-- Pilih --</option>
+    <div v-if="cart.length > 0" class="table-responsive">
+      <table class="table table-striped table-hover shadow-sm align-middle text-center">
+        <thead class="table-dark">
+          <tr>
+            <th>Produk</th>
+            <th>Jumlah</th>
+            <th>Harga</th>
+            <th>Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="item in cart" :key="item.id">
+            <td class="text-start">
+              <strong>{{ item.nama }}</strong><br />
+              <small class="text-muted">📝 {{ item.keterangan || "-" }}</small>
+            </td>
+            <td><span class="badge bg-primary px-3">{{ item.jumlah }}</span></td>
+            <td>{{ formatRupiah(item.harga) }}</td>
+            <td>{{ formatRupiah(item.harga * item.jumlah) }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div v-if="cart.length > 0" class="text-end fs-5 fw-bold mt-3 mb-4">
+      💰 Total Semua: <span class="text-success">{{ formatRupiah(totalHarga) }}</span>
+    </div>
+
+    <div v-if="cart.length > 0" class="card shadow-sm p-3 mb-3">
+      <h5 class="mb-3">💳 Metode Pembayaran</h5>
+      <select v-model="metodePembayaran" class="form-select mb-3">
+        <option disabled value="">-- Pilih Metode --</option>
         <option>DANA</option>
         <option>OVO</option>
         <option>GoPay</option>
@@ -40,67 +51,30 @@
         <option>QRIS</option>
       </select>
 
-      <div v-if="metodePembayaran !== 'COD' && metodePembayaran !== 'QRIS'" class="mt-2">
-        <input v-model="nomorRekening" type="text" class="form-control" placeholder="Masukkan no HP / rekening" />
-      </div>
-
-      <div v-if="metodePembayaran === 'QRIS'" class="mt-3 text-center">
-        <p>Scan QR ini untuk membayar:</p>
-        <img :src="qrisUrl" alt="QRIS" class="img-fluid" style="max-width: 250px;" />
+      <div
+        v-if="metodePembayaran !== 'COD' && metodePembayaran !== 'QRIS' && metodePembayaran"
+        class="mb-3"
+      >
+        <input
+          v-model="nomorRekening"
+          type="text"
+          class="form-control"
+          placeholder="Masukkan no HP / rekening"
+        />
       </div>
 
       <button
-        class="btn btn-primary mt-3"
+        class="btn btn-success w-100 mt-2"
         @click="beliSekarang"
-        :disabled="!metodePembayaran || (metodePembayaran !== 'COD' && metodePembayaran !== 'QRIS' && !nomorRekening)"
+        :disabled="!metodePembayaran"
       >
         ✅ Beli Sekarang
       </button>
-    </div>
-
-    <div v-if="loading" class="overlay">
-      <div class="spinner-border text-light" role="status"><span class="visually-hidden">Loading...</span></div>
-    </div>
-
-    <div v-if="struk" class="mt-4 p-3 border rounded struk" style="max-width:400px; margin:auto; background:#f8f9fa; font-family:monospace;">
-      <div class="text-center mb-2">
-        <h5>🏪Kart's Food</h5>
-        <small>Jl. Prof moch yamien Gg sentosa Cianjur</small>
-        <hr />
-      </div>
-
-      <div class="mb-2">
-        <p>Kasir : {{ user?.name || 'Guest' }}</p>
-        <p>Tanggal: {{ struk.tanggal }}</p>
-        <p>Metode: {{ struk.metode }}</p>
-        <p v-if="struk.noRekening">No: {{ struk.noRekening }}</p>
-        <hr />
-      </div>
-
-      <div>
-        <div v-for="(item, i) in struk.items" :key="i" style="display:flex; justify-content:space-between;">
-          <span>{{ item.nama }} x{{ item.jumlah }}</span>
-          <span>{{ formatRupiah(item.harga * item.jumlah) }}</span>
-        </div>
-        <hr />
-      </div>
-
-      <div style="display:flex; justify-content:space-between; font-weight:bold;">
-        <span>Total Bayar</span>
-        <span>{{ formatRupiah(struk.total) }}</span>
-      </div>
-
-      <div class="text-center mt-3">
-        <p>Terima kasih telah berbelanja! 😊</p>
-        <button class="btn btn-secondary btn-sm" @click="printStruk">🖨 Cetak Struk</button>
-      </div>
     </div>
   </div>
 </template>
 
 <script>
-import qrisImage from "@/assets/images/qris.png";
-
 export default {
   name: "CartPage",
   data() {
@@ -108,17 +82,14 @@ export default {
       cart: JSON.parse(localStorage.getItem("cart")) || [],
       metodePembayaran: "",
       nomorRekening: "",
-      struk: null,
-      qrisUrl: qrisImage,
-      backendUrl: "http://192.168.1.5:3000",
-      user: JSON.parse(localStorage.getItem("user")) || { name: "Guest", email: "guest@example.com" },
-      loading: false
+      backendUrl: "http://192.168.0.142:3000",
+      user: JSON.parse(localStorage.getItem("user")) || { name: "Guest" },
     };
   },
   computed: {
     totalHarga() {
-      return this.cart.reduce((total, item) => total + item.harga * item.jumlah, 0);
-    }
+      return this.cart.reduce((t, i) => t + i.harga * i.jumlah, 0);
+    },
   },
   methods: {
     formatRupiah(x) {
@@ -126,73 +97,53 @@ export default {
     },
 
     async beliSekarang() {
-      if (!this.metodePembayaran) { alert("Pilih metode pembayaran!"); return; }
-      if (this.metodePembayaran !== "COD" && this.metodePembayaran !== "QRIS" && !this.nomorRekening) { alert("Masukkan nomor HP / rekening!"); return; }
+      if (!this.metodePembayaran) return alert("Pilih metode pembayaran!");
 
-      this.loading = true;
+      // Tambahkan timestamp untuk tiap item agar unik
+      const itemsWithKeterangan = this.cart.map((item, idx) => ({
+        ...item,
+        id: item.id || idx,
+        keterangan: item.keterangan || ""
+      }));
+
       const orderData = {
-        customerName: this.user?.name || "Guest",
+        customerName: this.user.name || "Guest",
         amount: this.totalHarga,
-        email: this.user?.email || "guest@example.com",
-        phone: this.nomorRekening,
         metodePembayaran: this.metodePembayaran,
-        items: this.cart
+        phone: this.nomorRekening || null,
+        items: itemsWithKeterangan,
+        createdAt: new Date(),
       };
 
       try {
+        // Kirim ke backend
         const res = await fetch(`${this.backendUrl}/orders`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(orderData)
+          body: JSON.stringify(orderData),
         });
-
-        if (!res.ok) throw new Error("❌ Gagal menyimpan order ke database");
         const savedOrder = await res.json();
 
-        this.struk = {
-          items: savedOrder.items,
-          total: savedOrder.amount,
-          tanggal: new Date().toLocaleString(),
-          metode: savedOrder.metodePembayaran,
-          noRekening: savedOrder.phone || null
-        };
-
-        // 🔵 Trigger global event untuk update laporan penjualan
+        // Kirim event ke dashboard kasir
         window.dispatchEvent(new CustomEvent("order-placed", { detail: savedOrder }));
 
+        // Bersihkan cart
         localStorage.removeItem("cart");
         this.cart = [];
+        this.metodePembayaran = "";
+        this.nomorRekening = "";
+        alert("Pesanan berhasil dikirim ke kasir!");
       } catch (err) {
         console.error(err);
-        alert("⚠ Terjadi kesalahan, pastikan backend NestJS berjalan di " + this.backendUrl);
-      } finally { this.loading = false; }
+        alert("Gagal memesan. Pastikan backend berjalan.");
+      }
     },
-
-    printStruk() { window.print(); }
-  }
+  },
 };
 </script>
 
 <style scoped>
-.table th,
-.table td { vertical-align: middle; }
-
-.overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background-color: rgba(0,0,0,0.5);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  z-index: 9999;
-}
-
-.struk {
-  border: 1px dashed #999;
-  padding: 10px;
-  background: #fff;
-}
+.cart-page { max-width: 900px; margin: auto; }
+.table-responsive { overflow-x:auto; }
+.badge { font-size: 1rem; }
 </style>
