@@ -53,7 +53,7 @@ export default {
       password: "",
       loading: false,
       successPopup: false,
-      backendUrl: "http://192.168.100.33:3000"
+      backendUrl: "https://backend-kulineran-complited.vercel.app"
     };
   },
   methods: {

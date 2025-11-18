@@ -19,7 +19,7 @@
       </div>
 
       <div class="mb-3">
-        <label for="ket">Keterangan</label>
+        <label for="ket">Masukan Keterangan & Nama Pengguna</label>
         <textarea
           v-model="keterangan"
           class="form-control"

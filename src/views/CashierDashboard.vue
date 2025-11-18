@@ -396,7 +396,7 @@ export default {
       totalTransaksi: 0,
       pelangganHariIni: 0,
       latestOrders: [],
-      backendUrl: "http://192.168.100.33:3000",
+      backendUrl: "https://backend-kulineran-complited.vercel.app",
       salesReport: [],
       foods: [],
       filteredFoods: [],

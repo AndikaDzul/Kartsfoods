@@ -82,7 +82,7 @@ export default {
       cart: JSON.parse(localStorage.getItem("cart")) || [],
       metodePembayaran: "",
       nomorRekening: "",
-      backendUrl: "http://192.168.0.142:3000",
+      backendUrl: "https://backend-kulineran-complited.vercel.app", // <-- backend Vercel
       user: JSON.parse(localStorage.getItem("user")) || { name: "Guest" },
     };
   },
@@ -103,7 +103,7 @@ export default {
       const itemsWithKeterangan = this.cart.map((item, idx) => ({
         ...item,
         id: item.id || idx,
-        keterangan: item.keterangan || ""
+        keterangan: item.keterangan || "",
       }));
 
       const orderData = {
@@ -122,6 +122,9 @@ export default {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(orderData),
         });
+
+        if (!res.ok) throw new Error("Backend error");
+
         const savedOrder = await res.json();
 
         // Kirim event ke dashboard kasir
@@ -135,7 +138,7 @@ export default {
         alert("Pesanan berhasil dikirim ke kasir!");
       } catch (err) {
         console.error(err);
-        alert("Gagal memesan. Pastikan backend berjalan.");
+        alert("Gagal memesan. Pastikan backend berjalan dan CORS sudah diizinkan.");
       }
     },
   },
@@ -143,7 +146,14 @@ export default {
 </script>
 
 <style scoped>
-.cart-page { max-width: 900px; margin: auto; }
-.table-responsive { overflow-x:auto; }
-.badge { font-size: 1rem; }
+.cart-page {
+  max-width: 900px;
+  margin: auto;
+}
+.table-responsive {
+  overflow-x: auto;
+}
+.badge {
+  font-size: 1rem;
+}
 </style>

@@ -123,8 +123,8 @@ export default {
       email: "",
       password: "",
       loading: false,
-      backendUrl: "http://192.168.100.33:3000",
-      baseUrl: "http://192.168.100.33:8080",
+      backendUrl: "https://backend-kulineran-complited.vercel.app",
+      baseUrl: "https://backend-kulineran-complited.vercel.app",
       logo: Logo, 
     };
   },

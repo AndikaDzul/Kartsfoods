@@ -2,7 +2,6 @@
   <div class="sales-container mt-4">
     <div class="d-flex justify-content-between align-items-center mb-4">
       <h3 class="fw-bold text-primary">💰 Laporan Penjualan</h3>
-
       <button class="btn btn-outline-secondary" @click="$router.push('/cashier')">
         ⬅️ Kembali ke Dashboard
       </button>
@@ -22,9 +21,7 @@
           <div class="card total-card shadow-sm border-0 text-center">
             <div class="card-body">
               <h6 class="text-muted mb-2">Total Semua Penjualan</h6>
-              <h3 class="fw-bold text-success">
-                {{ formatRupiah(totalPenjualan) }}
-              </h3>
+              <h3 class="fw-bold text-success">{{ formatRupiah(totalPenjualan) }}</h3>
             </div>
           </div>
         </div>
@@ -41,48 +38,25 @@
 
       <div>
         <h5 class="fw-bold mb-3">🧾 Detail Transaksi</h5>
-
-        <div
-          v-for="order in salesReport"
-          :key="order._id"
-          class="card mb-3 border-0 shadow-sm"
-        >
-          <div
-            class="card-header bg-light d-flex justify-content-between align-items-center"
-          >
-            <div>
-              <strong>{{ order.customerName }}</strong> - {{ order.metodePembayaran }}
-            </div>
-
+        <div v-for="order in salesReport" :key="order._id" class="card mb-3 border-0 shadow-sm">
+          <div class="card-header bg-light d-flex justify-content-between align-items-center">
+            <div><strong>{{ order.customerName }}</strong> - {{ order.metodePembayaran }}</div>
             <div class="d-flex align-items-center gap-2">
               <small class="text-muted">{{ order.tanggal }}</small>
-              <button
-                class="btn btn-sm btn-outline-danger"
-                @click="deleteOrder(order._id)"
-              >
-                🗑 Hapus
-              </button>
+              <button class="btn btn-sm btn-outline-danger" @click="deleteOrder(order._id)">🗑 Hapus</button>
             </div>
           </div>
-
           <div class="card-body p-2">
-            <div
-              v-for="item in order.items"
-              :key="item.id"
-              class="d-flex justify-content-between text-muted small"
-            >
+            <div v-for="item in order.items" :key="item.id" class="d-flex justify-content-between text-muted small">
               <span>{{ item.nama }} x{{ item.jumlah }}</span>
               <span>{{ formatRupiah(item.harga * item.jumlah) }}</span>
             </div>
-
             <hr class="my-2" />
-
             <div class="d-flex justify-content-between fw-bold text-dark">
               <span>Total</span>
               <span>{{ formatRupiah(order.amount) }}</span>
             </div>
           </div>
-
         </div>
       </div>
     </div>
@@ -95,11 +69,10 @@ Chart.register(...registerables);
 
 export default {
   name: "SalesReport",
-
   data() {
     return {
       salesReport: [],
-      backendUrl: "http://192.168.100.33:3000",
+      backendUrl: "https://backend-kulineran-complited.vercel.app", // ✅ pakai https
       loading: false,
       chartInstance: null,
     };
@@ -107,10 +80,7 @@ export default {
 
   computed: {
     totalPenjualan() {
-      return this.salesReport.reduce(
-        (total, order) => total + (Number(order.amount) || 0),
-        0
-      );
+      return this.salesReport.reduce((total, order) => total + (Number(order.amount) || 0), 0);
     },
   },
 
@@ -121,12 +91,17 @@ export default {
   methods: {
     async fetchSalesReport() {
       this.loading = true;
-
       try {
         const res = await fetch(`${this.backendUrl}/orders`);
         if (!res.ok) throw new Error("Gagal mengambil laporan penjualan");
 
-        const data = await res.json();
+        const text = await res.text();
+        let data;
+        try {
+          data = JSON.parse(text);
+        } catch {
+          throw new Error("Response bukan JSON valid: " + text);
+        }
 
         const formatTanggal = (tanggal) =>
           new Date(tanggal).toLocaleString("id-ID", {
@@ -146,7 +121,7 @@ export default {
         this.$nextTick(() => this.renderChart());
       } catch (err) {
         console.error(err);
-        alert("Terjadi kesalahan saat mengambil data laporan.");
+        alert(err.message);
       } finally {
         this.loading = false;
       }
@@ -156,37 +131,28 @@ export default {
       if (!confirm("Yakin ingin menghapus transaksi ini?")) return;
 
       try {
-        const res = await fetch(`${this.backendUrl}/orders/${id}`, {
-          method: "DELETE",
-        });
-
+        const res = await fetch(`${this.backendUrl}/orders/${id}`, { method: "DELETE" });
         if (!res.ok) throw new Error("Gagal menghapus data");
 
         this.salesReport = this.salesReport.filter((o) => o._id !== id);
-
         this.$nextTick(() => this.renderChart());
         alert("✅ Laporan berhasil dihapus!");
       } catch (err) {
         console.error(err);
-        alert("Terjadi kesalahan saat menghapus laporan.");
+        alert(err.message);
       }
     },
 
     formatRupiah(x) {
-      return new Intl.NumberFormat("id-ID", {
-        style: "currency",
-        currency: "IDR",
-      }).format(x);
+      return new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR" }).format(x);
     },
 
     renderChart() {
       if (this.chartInstance) this.chartInstance.destroy();
-
       const canvas = document.getElementById("salesChart");
       if (!canvas) return;
 
       const ctx = canvas.getContext("2d");
-
       const grouped = {};
       this.salesReport.forEach((order) => {
         const date = new Date(order.createdAt).toLocaleDateString("id-ID");
@@ -221,34 +187,18 @@ export default {
             },
           ],
         },
-
         options: {
           responsive: true,
           plugins: {
             legend: { labels: { color: "#333" } },
-            title: {
-              display: true,
-              text: "Grafik Total Penjualan per Hari",
-              color: "#111",
-              font: { size: 16, weight: "bold" },
-            },
+            title: { display: true, text: "Grafik Total Penjualan per Hari", color: "#111", font: { size: 16, weight: "bold" } },
           },
           scales: {
-            x: {
-              ticks: { color: "#555" },
-              grid: { color: "rgba(0,0,0,0.05)" },
-            },
-            y: {
+            x: { ticks: { color: "#555" }, grid: { color: "rgba(0,0,0,0.05)" } },
+            y: { 
               beginAtZero: true,
-              ticks: {
-                color: "#555",
-                callback: (v) =>
-                  new Intl.NumberFormat("id-ID", {
-                    style: "currency",
-                    currency: "IDR",
-                  }).format(v),
-              },
-              grid: { color: "rgba(0,0,0,0.05)" },
+              ticks: { color: "#555", callback: (v) => new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR" }).format(v) },
+              grid: { color: "rgba(0,0,0,0.05)" }
             },
           },
         },
@@ -259,17 +209,7 @@ export default {
 </script>
 
 <style scoped>
-.sales-container {
-  max-width: 960px;
-  margin: auto;
-}
-
-.chart-container {
-  height: 380px;
-}
-
-.total-card {
-  border-left: 6px solid #198754;
-  background: linear-gradient(135deg, #e8f5e9, #ffffff);
-}
+.sales-container { max-width: 960px; margin: auto; }
+.chart-container { height: 380px; }
+.total-card { border-left: 6px solid #198754; background: linear-gradient(135deg, #e8f5e9, #ffffff); }
 </style>

@@ -103,7 +103,7 @@ export default {
       cartCount: 0,
       user: null,
       loading: false,
-      backendUrl: "http://192.168.100.33:3000",
+      backendUrl: "https://backend-kulineran-complited.vercel.app",
     };
   },
 

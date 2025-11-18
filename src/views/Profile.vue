@@ -76,7 +76,7 @@ export default {
         phone: "",
         image: "",
       },
-      apiUrl: "http://192.168.100.33:3000/profile",
+      apiUrl: "https://backend-kulineran-complited.vercel.app",
     };
   },
   mounted() {

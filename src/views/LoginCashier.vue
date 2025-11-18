@@ -104,8 +104,8 @@ export default {
       email: "",
       password: "",
       loading: false,
-      backendUrl: "http://192.168.100.33:3000", 
-      baseUrl: "http://192.168.100.33:8080",    
+      backendUrl: "https://backend-kulineran-complited.vercel.app", // ✅ gunakan https://
+      baseUrl: "https://backend-kulineran-complited.vercel.app",    // ✅ gunakan https://
     };
   },
   methods: {
@@ -121,10 +121,18 @@ export default {
           }),
         });
 
-        const data = await res.json();
+        // ✅ cek response sebelum parse JSON
+        const text = await res.text();
+        let data;
+        try {
+          data = JSON.parse(text);
+        } catch {
+          throw new Error("Backend tidak mengirim JSON valid: " + text);
+        }
+
         if (!res.ok) throw new Error(data.message || "Login gagal");
 
-        // ✅ Simpan token & user untuk cashier dashboard
+        // ✅ Simpan token & user
         localStorage.setItem("auth_cashier", data.access_token);
         localStorage.setItem("auth_cashier_info", JSON.stringify(data.user));
 
