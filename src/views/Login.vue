@@ -25,23 +25,15 @@
           </button>
         </div>
 
-        <!-- Font Awesome -->
-        <link
-          rel="stylesheet"
-          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
-        />
-
         <!-- QR -->
         <div class="qr-section mt-5 text-center">
           <h4 class="text-white fw-bold mb-3">📱 Akses Cepat via QR Code</h4>
           <div class="d-flex flex-column align-items-center gap-4">
             <div>
-              <h6 class="text-light">🔐 Login</h6>
-              <qrcode-vue :value="`${baseUrl}/login`" :size="140" level="H" />
-            </div>
-            <div>
-              <h6 class="text-light">🍔 Foods</h6>
-              <qrcode-vue :value="`${baseUrl}/foods`" :size="140" level="H" />
+              <h6 class="text-light">Scan Barcode Nya Disini</h6>
+              <!-- QR Code diarahkan langsung ke homepage -->
+              <qrcode-vue :value="frontendUrl" :size="140" level="H" />
+              <p class="text-light mt-2">{{ frontendUrl }}</p>
             </div>
           </div>
         </div>
@@ -113,7 +105,7 @@
 
 <script>
 import QrcodeVue from "qrcode.vue";
-import Logo from "@/assets/images/karts-foods.png"; // ← IMPORT GAMBAR
+import Logo from "@/assets/images/karts-foods.png"; 
 
 export default {
   name: "LoginView",
@@ -124,8 +116,8 @@ export default {
       password: "",
       loading: false,
       backendUrl: "https://backend-kulineran-complited.vercel.app",
-      baseUrl: "https://backend-kulineran-complited.vercel.app",
-      logo: Logo, 
+      frontendUrl: "https://kulineranpos.netlify.app", // ← QR Code diarahkan langsung ke homepage
+      logo: Logo,
     };
   },
   methods: {
@@ -168,29 +160,38 @@ export default {
 </script>
 
 <style scoped>
-/* 🌆 Background ala restoran premium */
+/* 🌌 Background Blue Premium */
 .login-wrapper {
   min-height: 100vh;
   padding: 40px;
-  background: radial-gradient(circle at top, #5a381e, #2b1b12 70%);
+  background: linear-gradient(135deg, #0a3d62, #0c2461, #1e3799);
+  background-size: 300% 300%;
+  animation: bgMove 10s infinite alternate;
 }
 
-/* ✨ Shadow untuk teks */
+/* Animasi background */
+@keyframes bgMove {
+  0% { background-position: left; }
+  100% { background-position: right; }
+}
+
+/* ✨ Glow untuk teks */
 .title-shadow {
-  text-shadow: 0 3px 12px rgba(0,0,0,0.6);
+  text-shadow: 0 3px 14px rgba(0, 183, 255, 0.8);
 }
 .lead-shadow {
-  text-shadow: 0 2px 8px rgba(0,0,0,0.5);
+  text-shadow: 0 3px 8px rgba(0, 162, 255, 0.6);
 }
 
-/* 🥃 Card login glassmorphism dark */
+/* 💠 Card login gaya kaca biru */
 .login-card {
   width: 100%;
   max-width: 420px;
-  background: rgba(45, 28, 18, 0.55);
-  backdrop-filter: blur(12px);
-  border: 1px solid rgba(255,255,255,0.1);
-  box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+  background: rgba(255, 255, 255, 0.15);
+  backdrop-filter: blur(15px);
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  border-radius: 20px;
+  box-shadow: 0 10px 35px rgba(0, 100, 255, 0.35);
   animation: fadeIn 0.8s ease;
 }
 
@@ -199,57 +200,59 @@ export default {
   width: 95px;
   height: 95px;
   object-fit: contain;
-  filter: drop-shadow(0 0 8px rgba(255, 180, 60, 0.6));
+  filter: drop-shadow(0 0 10px rgba(0, 168, 255, 0.8));
 }
 
-/* 🥇 Gold Button */
+/* 🌟 Blue Neon Button */
 .btn-gold {
-  background: linear-gradient(90deg, #c89b3c, #e8c87b);
-  color: #2b1b12;
-  border: none;
+  background: linear-gradient(135deg, #1e90ff, #00a8ff);
+  color: white;
+  border: 0;
   transition: 0.3s ease;
 }
 .btn-gold:hover {
   transform: translateY(-2px);
-  box-shadow: 0 6px 16px rgba(255, 215, 140, 0.45);
+  box-shadow: 0 8px 18px rgba(0, 180, 255, 0.6);
 }
 
-/* Input dark */
+/* Input Blue Transparent */
 .input-dark {
-  background: rgba(255,255,255,0.05);
+  background: rgba(255,255,255,0.08);
   color: white;
-  border: 1px solid rgba(255,255,255,0.15);
+  border: 1.5px solid rgba(255,255,255,0.25);
+  border-radius: 8px;
 }
 .input-dark::placeholder {
-  color: #d9c2a9;
+  color: #c8e1ff;
 }
 
-/* QR Section */
+/* 🟦 QR Section Blue Glass */
 .qr-section {
-  background: rgba(255,255,255,0.1);
+  background: rgba(255,255,255,0.18);
   padding: 20px;
-  border-radius: 12px;
+  border-radius: 14px;
   width: fit-content;
   margin: 0 auto;
-  backdrop-filter: blur(6px);
-  border: 1px solid rgba(255,255,255,0.15);
+  backdrop-filter: blur(8px);
+  border: 1.5px solid rgba(255,255,255,0.25);
+  box-shadow: 0 5px 18px rgba(0, 132, 255, 0.45);
 }
 
-/* Overlay */
+/* Loading overlay */
 .overlay {
   position: fixed;
   top: 0;
   left: 0;
   width: 100%;
   height: 100%;
-  background-color: rgba(0,0,0,0.65);
+  background-color: rgba(0,0,0,0.55);
   display: flex;
   justify-content: center;
   align-items: center;
   z-index: 9999;
 }
 
-/* Animasi */
+/* Fade-in animation */
 @keyframes fadeIn {
   from {
     opacity: 0;
@@ -258,6 +261,25 @@ export default {
   to {
     opacity: 1;
     transform: scale(1);
+  }
+}
+
+/* 📱 Mobile Responsive */
+@media (max-width: 768px) {
+  .login-wrapper {
+    padding: 20px;
+  }
+
+  .text-section h1 {
+    font-size: 28px;
+  }
+
+  .login-card {
+    padding: 25px;
+  }
+
+  .qr-section {
+    transform: scale(0.9);
   }
 }
 </style>

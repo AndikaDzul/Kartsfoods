@@ -8,7 +8,7 @@
     <div class="card-body">
       <h5 class="card-title">{{ product.nama }}</h5>
       <p class="card-text">
-        <strong>Harga :</strong> <span class="text-success">Rp. {{ product.harga }}</span>
+        <strong>Harga :</strong> <span class="text-success">Rp {{ product.harga }}</span>
       </p>
 
       <div class="mb-2">
@@ -18,7 +18,7 @@
         </select>
       </div>
 
-      <div class="mb-3">
+      <div class="mb-2">
         <label for="ket">Masukan Keterangan & Nama Pengguna</label>
         <textarea
           v-model="keterangan"
@@ -28,7 +28,15 @@
         ></textarea>
       </div>
 
-      <button class="btn btn-success" @click="tambahKeKeranjang">
+      <div class="mb-3">
+        <label for="meja">Pilih Nomor Meja</label>
+        <select v-model="noMeja" class="form-control" id="meja">
+          <option disabled value="">-- Pilih Meja --</option>
+          <option v-for="n in totalMeja" :key="n" :value="n">Meja {{ n }}</option>
+        </select>
+      </div>
+
+      <button class="btn btn-success w-100" @click="tambahKeKeranjang">
         🛒 Pesan
       </button>
     </div>
@@ -42,6 +50,7 @@
             <th>Produk</th>
             <th>Jumlah</th>
             <th>Keterangan</th>
+            <th>No Meja</th>
             <th>Total</th>
             <th>Aksi</th>
           </tr>
@@ -66,6 +75,15 @@
                 @change="simpanCart"
               />
             </td>
+            <td>
+              <input
+                type="number"
+                v-model.number="item.noMeja"
+                class="form-control form-control-sm"
+                min="1"
+                @change="simpanCart"
+              />
+            </td>
             <td>Rp {{ item.harga * item.jumlah }}</td>
             <td>
               <button class="btn btn-danger btn-sm" @click="hapusItem(index)">🗑</button>
@@ -87,6 +105,8 @@ export default {
     return {
       jumlah: 1,
       keterangan: "",
+      noMeja: "",
+      totalMeja: 20, // bisa diubah sesuai jumlah meja
       cart: [],
     };
   },
@@ -101,9 +121,16 @@ export default {
         alert("Jumlah harus minimal 1.");
         return;
       }
+      if (!this.noMeja) {
+        alert("Pilih nomor meja terlebih dahulu!");
+        return;
+      }
 
       const index = this.cart.findIndex(
-        (item) => item.id === this.product.id && item.keterangan === this.keterangan
+        (item) =>
+          item.id === this.product.id &&
+          item.keterangan === this.keterangan &&
+          item.noMeja === this.noMeja
       );
 
       if (index !== -1) {
@@ -115,6 +142,7 @@ export default {
           harga: this.product.harga,
           jumlah: this.jumlah,
           keterangan: this.keterangan,
+          noMeja: this.noMeja,
         });
       }
 
@@ -125,6 +153,7 @@ export default {
       // Reset input
       this.jumlah = 1;
       this.keterangan = "";
+      this.noMeja = "";
     },
     hapusItem(index) {
       if (confirm("Yakin ingin menghapus item ini?")) {

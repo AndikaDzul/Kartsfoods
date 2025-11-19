@@ -81,65 +81,73 @@
       </div>
 
       <!-- PESANAN -->
-      <div v-if="page === 'orders' && !loading" class="orders-page mt-4">
-        <h3 class="mb-3">📦 Pesanan Terbaru</h3>
+<div v-if="page === 'orders' && !loading" class="orders-page mt-4">
+  <h3 class="mb-3">📦 Pesanan Terbaru</h3>
 
-        <div v-if="latestOrders.length === 0" class="alert alert-warning text-center">
-          Belum ada pesanan masuk.
-        </div>
+  <div v-if="latestOrders.length === 0" class="alert alert-warning text-center">
+    Belum ada pesanan masuk.
+  </div>
 
-        <div v-else class="table-responsive">
-          <table class="table table-striped table-hover align-middle text-center shadow-sm">
-            <thead class="table-dark">
-              <tr>
-                <th>#</th>
-                <th>Nama Pelanggan</th>
-                <th>Menu</th>
-                <th>Total</th>
-                <th>Metode</th>
-                <th>Status</th>
-                <th>Aksi</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="(order, index) in latestOrders" :key="order._id || index">
-                <td>{{ index + 1 }}</td>
-                <td>{{ order.customerName || order.user?.name || 'Tidak Diketahui' }}</td>
-                <td>
-                  <ul class="list-unstyled m-0 p-0 text-start">
-                    <li v-for="item in order.items" :key="item.id">
-                      {{ item.nama }} x{{ item.jumlah }}
-                      <small class="text-muted" v-if="item.keterangan">({{ item.keterangan }})</small>
-                    </li>
-                  </ul>
-                </td>
-                <td>{{ formatRupiah(order.amount || order.total) }}</td>
-                <td>{{ order.metodePembayaran || '-' }}</td>
-                <td>
-                  <span
-                    class="badge"
-                    :class="order.status === 'done' ? 'bg-success' : 'bg-warning'"
-                  >
-                    {{ order.status === 'done' ? 'Selesai' : 'Menunggu' }}
-                  </span>
-                </td>
-                <td>
-                  <button
-                    v-if="order.status !== 'done'"
-                    class="btn btn-sm btn-success"
-                    @click="setOrderDone(order)"
-                  >
-                    ✅ Selesai
-                  </button>
-                  <button class="btn btn-sm btn-danger" @click="deleteOrder(order._id)">
-                    🗑 Hapus
-                  </button>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
+  <div v-else class="table-responsive">
+    <table class="table table-striped table-hover align-middle text-center shadow-sm">
+      <thead class="table-dark">
+        <tr>
+          <th>#</th>
+          <th>Nama Pelanggan</th>
+          <th>No Meja</th>
+          <th>Menu</th>
+          <th>Total</th>
+          <th>Metode</th>
+          <th>Status</th>
+          <th>Aksi</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr v-for="(order, index) in latestOrders" :key="order._id || index">
+          <td>{{ index + 1 }}</td>
+          <td>{{ order.customerName || order.user?.name || 'Tidak Diketahui' }}</td>
+          <td>
+            <span v-if="order.items && order.items.length">
+              {{ order.items.map(i => i.noMeja || '-').join(', ') }}
+            </span>
+            <span v-else>-</span>
+          </td>
+          <td class="text-start">
+            <ul class="list-unstyled m-0 p-0 text-start">
+              <li v-for="item in order.items" :key="item.id">
+                {{ item.nama }} x{{ item.jumlah }}
+                <small class="text-muted" v-if="item.keterangan">({{ item.keterangan }})</small>
+              </li>
+            </ul>
+          </td>
+          <td>{{ formatRupiah(order.amount || order.total) }}</td>
+          <td>{{ order.metodePembayaran || '-' }}</td>
+          <td>
+            <span
+              class="badge"
+              :class="order.status === 'done' ? 'bg-success' : 'bg-warning'"
+            >
+              {{ order.status === 'done' ? 'Selesai' : 'Menunggu' }}
+            </span>
+          </td>
+          <td>
+            <button
+              v-if="order.status !== 'done'"
+              class="btn btn-sm btn-success"
+              @click="setOrderDone(order)"
+            >
+              ✅ Selesai
+            </button>
+            <button class="btn btn-sm btn-danger" @click="deleteOrder(order._id)">
+              🗑 Hapus
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
 
       <!-- rest of component (foods, reports) unchanged... -->
       <!-- MENU MAKANAN -->

@@ -19,6 +19,7 @@ import Scan from '../views/Scan.vue';
 import BarcodeScanner from '../views/BarcodeScanner.vue';
 import ShowBarcode from '../views/ShowBarcode.vue';
 import SalesReport from '../views/SalesReport.vue';
+import OrderHistory from '../views/OrderHistory.vue'; // ✅ import OrderHistory
 
 // 👨‍🍳 Kasir
 import LoginCashier from '../views/LoginCashier.vue';
@@ -35,10 +36,8 @@ const routes = [
   { path: '/home', name: 'Home', component: Home, meta: { requiresAuth: true } },
   { path: '/foods', name: 'Foods', component: Foods, meta: { requiresAuth: true } },
   { path: '/foods/:id', name: 'FoodDetail', component: FoodDetail, meta: { requiresAuth: true } },
-
   { path: '/drinks', name: 'Drinks', component: Drinks, meta: { requiresAuth: true } },
   { path: '/drinks/:id', name: 'DrinkDetail', component: DrinkDetail, meta: { requiresAuth: true } },
-
   { path: '/cart', name: 'Cart', component: Cart, meta: { requiresAuth: true } },
   { path: '/about', name: 'About', component: About, meta: { requiresAuth: true } },
   { path: '/profile', name: 'Profile', component: Profile, meta: { requiresAuth: true } },
@@ -49,6 +48,9 @@ const routes = [
   { path: '/scan', name: 'Scan', component: Scan, meta: { requiresAuth: true } },
   { path: '/scanner', name: 'BarcodeScanner', component: BarcodeScanner, meta: { requiresAuth: true } },
   { path: '/show-barcode', name: 'ShowBarcode', component: ShowBarcode, meta: { requiresAuth: true } },
+
+  // ✅ Order History
+  { path: '/order-history', name: 'OrderHistory', component: OrderHistory, meta: { requiresAuth: true } },
 
   // KASIR LOGIN
   { path: '/login-cashier', name: 'LoginCashier', component: LoginCashier },
@@ -72,7 +74,6 @@ const router = createRouter({
 // =========================
 
 router.beforeEach((to, from, next) => {
-
   const userToken = localStorage.getItem('auth');              // Token user biasa
   const cashierToken = localStorage.getItem('auth_cashier');   // Token kasir
 

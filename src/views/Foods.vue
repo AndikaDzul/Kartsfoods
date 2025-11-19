@@ -65,6 +65,11 @@
               <button class="btn btn-sm btn-warning mt-2 w-100" @click="openEditModal(item)">
                 {{ texts.editMenu }}
               </button>
+
+              <!-- Tombol Hapus -->
+              <button class="btn btn-sm btn-danger mt-2 w-100" @click="deleteMenu(item.id)">
+                Hapus Menu
+              </button>
             </template>
           </CardProduct>
         </div>
@@ -105,12 +110,24 @@
         </div>
 
         <div class="mt-3 text-end">
+
           <button class="btn btn-secondary me-2" @click="closeModal">
             {{ texts.cancel }}
           </button>
+
           <button class="btn btn-success" @click="saveMenu">
             {{ texts.save }}
           </button>
+
+          <!-- Tombol Delete di Dalam Modal -->
+          <button
+            v-if="editMode"
+            class="btn btn-danger ms-2"
+            @click="deleteMenu(form.id)"
+          >
+            Hapus
+          </button>
+
         </div>
       </div>
     </div>
@@ -130,7 +147,7 @@ export default {
     return {
       products: [],
       search: "",
-      category: "makanan", // default kategori pertama
+      category: "makanan",
       currentDate: "",
       totalMeja: 20,
       mejaList: [],
@@ -157,17 +174,20 @@ export default {
       },
 
       allItems: [
-        
         { id: 1, kode: "K-01", nama: "Sate Ayam", nama_en: "Chicken Satay", harga: 16000, is_ready: true, gambar: "sate-ayam.jpg", type: "makanan" },
-        { id: 1, kode: "K-06", nama: "Pangsit Ayam", nama_en: "Meatballs", harga: 16000, is_ready: true, gambar: "pangsit.jpg", type: "makanan" },
-        { id: 1, kode: "K-06", nama: "Nasi Ayam Geprek", nama_en: "Meatballs", harga: 15000, is_ready: true, gambar: "nasi-ayam-geprek.jpg", type: "makanan" },
-        { id: 2, kode: "K-02", nama: "Nasi Goreng Telur", nama_en: "Fried Rice with Egg", harga: 14000, is_ready: true, gambar: "nasi-goreng-telor.jpg", type: "makanan" },
-        { id: 3, kode: "K-03", nama: "Nasi Rames", nama_en: "Mixed Rice", harga: 12000, is_ready: true, gambar: "nasi-rames.jpg", type: "makanan" },
-        { id: 4, kode: "K-04", nama: "Mie Ayam Bakso", nama_en: "Chicken Noodle with Meatballs", harga: 14000, is_ready: true, gambar: "mie-ayam-bakso.jpg", type: "makanan" },
-        { id: 5, kode: "K-05", nama: "Mie Goreng", nama_en: "Fried Noodles", harga: 13000, is_ready: true, gambar: "mie-goreng.jpg", type: "makanan" },
-        { id: 6, kode: "K-06", nama: "Bakso", nama_en: "Meatballs", harga: 10000, is_ready: true, gambar: "bakso.jpg", type: "makanan" },
+        { id: 1, kode: "K-01", nama: "Bakmie Mewah", nama_en: "Chicken Satay", harga: 17000, is_ready: true, gambar: "bakmie.jpg", type: "makanan" },
+        { id: 1, kode: "K-01", nama: "Lontong Ayam", nama_en: "Chicken Satay", harga: 10000, is_ready: true, gambar: "lontong-opor-ayam.jpg", type: "makanan" },
+        { id: 2, kode: "K-01", nama: "Kentang Goreng", nama_en: "Chicken Satay", harga: 20000, is_ready: true, gambar: "kentang-goreng.jpg", type: "makanan" },
+        { id: 3, kode: "K-06", nama: "Pangsit Ayam", nama_en: "Meatballs", harga: 16000, is_ready: true, gambar: "pangsit.jpg", type: "makanan" },
+        { id: 4, kode: "K-06", nama: "Nasi Ayam Geprek", nama_en: "Meatballs", harga: 15000, is_ready: true, gambar: "nasi-ayam-geprek.jpg", type: "makanan" },
+        { id: 5, kode: "K-02", nama: "Nasi Goreng Telur", nama_en: "Fried Rice with Egg", harga: 14000, is_ready: true, gambar: "nasi-goreng-telor.jpg", type: "makanan" },
+        { id: 6, kode: "K-03", nama: "Nasi Rames", nama_en: "Mixed Rice", harga: 12000, is_ready: true, gambar: "nasi-rames.jpg", type: "makanan" },
+        { id: 7, kode: "K-04", nama: "Mie Ayam Bakso", nama_en: "Chicken Noodle with Meatballs", harga: 14000, is_ready: true, gambar: "mie-ayam-bakso.jpg", type: "makanan" },
+        { id: 8, kode: "K-05", nama: "Mie Goreng", nama_en: "Fried Noodles", harga: 13000, is_ready: true, gambar: "mie-goreng.jpg", type: "makanan" },
+        { id: 9, kode: "K-06", nama: "Bakso", nama_en: "Meatballs", harga: 10000, is_ready: true, gambar: "bakso.jpg", type: "makanan" },
         { id: 101, kode: "M-01", nama: "Es Teh", nama_en: "Iced Tea", harga: 5000, is_ready: true, gambar: "es-teh.jpg", type: "minuman" },
         { id: 102, kode: "M-02", nama: "Es Jeruk", nama_en: "Iced Orange", harga: 7000, is_ready: true, gambar: "es-jeruk.jpg", type: "minuman" },
+        { id: 102, kode: "M-02", nama: "Coffe Late", nama_en: "Iced Orange", harga: 15000, is_ready: true, gambar: "cofe-late.jpg", type: "minuman" },
         { id: 103, kode: "M-03", nama: "Jus Alpukat", nama_en: "Avocado Juice", harga: 12000, is_ready: true, gambar: "jus-alpukat.jpg", type: "minuman" },
         { id: 104, kode: "M-04", nama: "Kopi Hitam", nama_en: "Black Coffee", harga: 8000, is_ready: true, gambar: "kopi-hitam.jpg", type: "minuman" }
       ],
@@ -254,6 +274,14 @@ export default {
         this.allItems.push({ ...this.form, id: newId });
       }
 
+      this.filterItems();
+      this.showModal = false;
+    },
+
+    deleteMenu(id) {
+      if (!confirm("Yakin ingin menghapus menu ini?")) return;
+
+      this.allItems = this.allItems.filter(item => item.id !== id);
       this.filterItems();
       this.showModal = false;
     },

@@ -1,96 +1,120 @@
 <template>
   <div>
-    <nav class="navbar navbar-expand-lg navbar-light bg-light shadow-sm">
+    <!-- NAVBAR MEWAH -->
+    <nav class="navbar navbar-expand-lg premium-navbar shadow-sm">
       <div class="container">
-        <router-link class="navbar-brand fw-bold" to="/home">🥗 Kulineran</router-link>
+        
+        <!-- BRAND -->
+        <router-link class="navbar-brand brand-text" to="/home">
+          🍽️ Kart's Foods
+        </router-link>
 
         <button
-          class="navbar-toggler"
+          class="navbar-toggler custom-toggler"
           type="button"
           data-bs-toggle="collapse"
-          data-bs-target="#navbarSupportedContent"
-          aria-controls="navbarSupportedContent"
-          aria-expanded="false"
-          aria-label="Toggle navigation"
+          data-bs-target="#navbarContent"
         >
           <span class="navbar-toggler-icon"></span>
         </button>
 
-        <div class="collapse navbar-collapse" id="navbarSupportedContent">
+        <div class="collapse navbar-collapse" id="navbarContent">
+
+          <!-- MENU KIRI -->
           <ul class="navbar-nav me-auto mb-2 mb-lg-0">
             <li class="nav-item">
-              <router-link class="nav-link" to="/home">Home</router-link>
+              <router-link class="nav-link premium-link" to="/home">Home</router-link>
             </li>
             <li class="nav-item">
-              <router-link class="nav-link" to="/foods">Foods</router-link>
+              <router-link class="nav-link premium-link" to="/foods">Foods</router-link>
             </li>
             <li class="nav-item">
-              <router-link class="nav-link" to="/drinks">Minuman</router-link>
+              <router-link class="nav-link premium-link" to="/drinks">Minuman</router-link>
             </li>
           </ul>
 
+          <!-- MENU KANAN -->
           <ul class="navbar-nav ms-auto align-items-center">
+
+            <!-- KERANJANG -->
             <li class="nav-item me-3">
-              <router-link class="nav-link position-relative" to="/cart">
-                <i class="bi bi-bag"></i> Keranjang
-                <span v-if="cartCount > 0" class="badge bg-success rounded-pill ms-1">
+              <router-link class="nav-link premium-link position-relative" to="/cart">
+                <i class="bi bi-bag"></i>
+                <span
+                  v-if="cartCount > 0"
+                  class="badge premium-badge rounded-pill ms-1"
+                >
                   {{ cartCount }}
                 </span>
               </router-link>
             </li>
 
+            <!-- DROPDOWN USER -->
             <li class="nav-item dropdown" v-if="user">
               <a
-                class="nav-link dropdown-toggle"
+                class="nav-link dropdown-toggle premium-link"
                 href="#"
-                id="navbarDropdown"
                 role="button"
                 data-bs-toggle="dropdown"
-                aria-expanded="false"
               >
                 👤 {{ user.name || user.email }}
               </a>
 
-              <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="navbarDropdown">
+              <ul class="dropdown-menu premium-dropdown dropdown-menu-end">
                 <li>
-                  <router-link class="dropdown-item" to="/profile">👤 Profil Saya</router-link>
+                  <router-link class="dropdown-item premium-dropdown-item" to="/profile">
+                    👤 Profil Saya
+                  </router-link>
                 </li>
                 <li>
-                  <router-link class="dropdown-item" to="/settings">⚙️ Pengaturan</router-link>
+                  <router-link class="dropdown-item premium-dropdown-item" to="/settings">
+                    ⚙️ Pengaturan
+                  </router-link>
                 </li>
                 <li>
-                  <router-link class="dropdown-item" to="/scan">📷 Scan Barcode</router-link>
+                  <router-link class="dropdown-item premium-dropdown-item" to="/scan">
+                    📷 Scan Barcode
+                  </router-link>
                 </li>
 
-                <!-- 🔹 Menu Login Kasir -->
                 <li>
-                  <router-link class="dropdown-item" to="/login-cashier">
+                  <router-link class="dropdown-item premium-dropdown-item" to="/login-cashier">
                     👨‍💼 Login Kasir
+                  </router-link>
+                </li>
+
+                <li>
+                  <router-link class="dropdown-item premium-dropdown-item" to="/order-history">
+                    📝 Riwayat Pesanan
                   </router-link>
                 </li>
 
                 <li><hr class="dropdown-divider" /></li>
 
                 <li>
-                  <button class="dropdown-item text-danger" @click="logout">
+                  <button class="dropdown-item text-danger premium-dropdown-item" @click="logout">
                     🚪 Logout
                   </button>
                 </li>
               </ul>
             </li>
 
-            <li class="nav-item" v-else>
-              <router-link class="btn btn-outline-primary" to="/login">Login</router-link>
+            <!-- JIKA BELUM LOGIN -->
+            <li v-else class="nav-item">
+              <router-link class="btn btn-outline-light premium-login-btn" to="/login">
+                Login
+              </router-link>
             </li>
+
           </ul>
+
         </div>
       </div>
     </nav>
 
+    <!-- Overlay loading -->
     <div v-if="loading" class="overlay">
-      <div class="spinner-border text-light" role="status">
-        <span class="visually-hidden">Loading...</span>
-      </div>
+      <div class="spinner-border text-light" role="status"></div>
     </div>
   </div>
 </template>
@@ -103,7 +127,6 @@ export default {
       cartCount: 0,
       user: null,
       loading: false,
-      backendUrl: "https://backend-kulineran-complited.vercel.app",
     };
   },
 
@@ -111,13 +134,12 @@ export default {
     this.loadUser();
     this.updateCartCount();
     window.addEventListener("storage", this.updateCartCount);
-    this.restoreBackground();
   },
 
   methods: {
     loadUser() {
-      const userData = localStorage.getItem("user");
-      if (userData) this.user = JSON.parse(userData);
+      const data = localStorage.getItem("user");
+      if (data) this.user = JSON.parse(data);
     },
 
     updateCartCount() {
@@ -125,26 +147,16 @@ export default {
       this.cartCount = cart.reduce((total, item) => total + item.jumlah, 0);
     },
 
-    async logout() {
+    logout() {
       this.loading = true;
       setTimeout(() => {
-        localStorage.removeItem("auth");
         localStorage.removeItem("user");
+        localStorage.removeItem("auth");
         localStorage.removeItem("cart");
         this.user = null;
         this.loading = false;
         this.$router.push("/login");
       }, 1000);
-    },
-
-    setBackground(color) {
-      document.body.style.backgroundColor = color;
-      localStorage.setItem("bgColor", color);
-    },
-
-    restoreBackground() {
-      const savedColor = localStorage.getItem("bgColor");
-      if (savedColor) document.body.style.backgroundColor = savedColor;
     },
   },
 
@@ -155,27 +167,85 @@ export default {
 </script>
 
 <style scoped>
-.badge {
-  font-size: 0.7rem;
+/* NAVBAR PREMIUM */
+.premium-navbar {
+  background: rgba(20, 20, 20, 0.7);
+  backdrop-filter: blur(10px);
+  padding: 12px 0;
 }
-.dropdown-menu {
-  min-width: 180px;
+
+.brand-text {
+  color: #d4af37 !important;
+  font-weight: 700;
+  font-size: 1.3rem;
+  letter-spacing: 1px;
 }
-.dropdown-item {
-  display: flex;
-  align-items: center;
-  gap: 6px;
+
+/* MENU NAVBAR */
+.premium-link {
+  color: #f2f2f2 !important;
+  font-weight: 500;
+  transition: 0.3s ease;
 }
+
+.premium-link:hover {
+  color: #d4af37 !important;
+  text-shadow: 0 0 8px rgba(212, 175, 55, 0.7);
+}
+
+/* BADGE KERANJANG */
+.premium-badge {
+  background-color: #d4af37 !important;
+  color: black !important;
+  font-weight: bold;
+}
+
+/* DROPDOWN ITEM */
+.premium-dropdown {
+  background: rgba(30, 30, 30, 0.9);
+  border: 1px solid #d4af37;
+}
+
+.premium-dropdown-item {
+  color: #f2f2f2 !important;
+}
+
+.premium-dropdown-item:hover {
+  color: #d4af37 !important;
+  background-color: rgba(19, 95, 139, 0.1);
+}
+
+/* LOGIN BUTTON */
+.premium-login-btn {
+  border-color: #d4af37 !important;
+  color: #d4af37 !important;
+}
+
+.premium-login-btn:hover {
+  background-color: #d4af37 !important;
+  color: rgb(10, 100, 122) !important;
+}
+
+/* MOBILE TOGGLER WARNA */
+.custom-toggler {
+  border-color: #d4af37 !important;
+}
+.custom-toggler .navbar-toggler-icon {
+  filter: invert(100%);
+}
+
+/* LOADING OVERLAY */
 .overlay {
   position: fixed;
   top: 0;
   left: 0;
   width: 100%;
   height: 100%;
-  background-color: rgba(0,0,0,0.5);
+  backdrop-filter: blur(2px);
+  background: rgba(14, 92, 194, 0.5);
+  z-index: 9999;
   display: flex;
   justify-content: center;
   align-items: center;
-  z-index: 9999;
 }
 </style>

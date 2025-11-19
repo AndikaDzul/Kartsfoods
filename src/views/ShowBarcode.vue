@@ -39,7 +39,7 @@ export default {
   data() {
     return {
       // Ganti IP berikut dengan IP komputer Sally (sama seperti yang dipakai untuk akses dari HP)
-      baseUrl: "http://192.168.2.132:8080",
+      baseUrl: "https://kulineranpos.netlify.app/",
     };
   },
   methods: {
