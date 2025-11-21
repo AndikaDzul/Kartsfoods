@@ -1,7 +1,9 @@
 <template>
   <div class="food-detail">
     <Navbar />
+
     <div class="container">
+
       <!-- Breadcrumb -->
       <div class="row mt-5">
         <div class="col">
@@ -53,8 +55,9 @@
           <h4>Harga : <strong>Rp. {{ product.harga }}</strong></h4>
 
           <form @submit.prevent="submitOrder">
+            <!-- Jumlah Pesanan -->
             <div class="form-group">
-              <label for="jumlah_pemesanan">Jumlah Pedsan</label>
+              <label for="jumlah_pemesanan">Jumlah Pesanan</label>
               <input
                 v-model="order.jumlah"
                 type="number"
@@ -63,25 +66,38 @@
               />
             </div>
 
+            <!-- Denah Meja -->
             <div class="form-group mt-3">
-              <label for="no_meja">Nomor Medja</label>
-              <select v-model="order.noMeja" class="form-control">
-                <option disabled value="">Pilih nomor meja</option>
-                <option v-for="n in totalMeja" :key="n" :value="n">Meja {{ n }}</option>
-              </select>
+              <label>Pilih Nomor Meja</label>
+              <div class="denah-meja mt-2">
+                <div 
+                  v-for="meja in totalMeja" 
+                  :key="meja.id" 
+                  class="meja"
+                  :class="{
+                    'selected': order.noMeja === meja.id,
+                    'occupied': meja.terisi
+                  }"
+                  @click="selectMeja(meja)"
+                >
+                  {{ meja.id }}
+                </div>
+              </div>
             </div>
 
+            <!-- Keterangan -->
             <div class="form-group mt-3">
-              <label for="keterangan">Keterangdan</label>
+              <label for="keterangan">Keterangan</label>
               <textarea
                 v-model="order.keterangan"
                 class="form-control"
-                placeholder="Keterangan spt : Pedas, Nasi Setengah .."
+                placeholder="Keterangan, misal: Pedas, Nasi Setengah .."
               ></textarea>
             </div>
 
+            <!-- Tombol Pesan -->
             <br />
-            <button type="submit" class="btn btn-success me-2" :disabled="!order.noMeja">
+            <button type="submit" class="btn btn-success me-2">
               <i class="fas fa-shopping-cart"></i> Pesan
             </button>
             <router-link to="/" class="btn btn-secondary">
@@ -98,6 +114,16 @@
           ⬅ Kembali ke Home
         </router-link>
       </div>
+
+      <!-- Toast Notifikasi -->
+      <div 
+        v-if="showToast" 
+        class="toast-notif"
+        :class="{ show: showToast }"
+      >
+        ⚠️ Pilih nomor meja terlebih dahulu!
+      </div>
+
     </div>
   </div>
 </template>
@@ -112,8 +138,9 @@ export default {
     return {
       menuType: "foods",
       product: null,
-      order: { jumlah: 1, keterangan: "", noMeja: "" },
-      totalMeja: 20, // total meja di restoran
+      order: { jumlah: 1, keterangan: "", noMeja: null },
+      totalMeja: [], // array objek meja {id, terisi}
+      showToast: false,
       allFoods: [
         { id: 1, nama: "Sate Ayam", harga: 16000, gambar: "sate-ayam.jpg" },
         { id: 2, nama: "Nasi Goreng Telor", harga: 14000, gambar: "nasi-goreng-telor.jpg" },
@@ -131,8 +158,9 @@ export default {
       ],
     };
   },
-  created() { 
+  created() {
     this.loadProduct();
+    this.generateMeja();
   },
   watch: {
     "$route.params.id"() { this.loadProduct(); },
@@ -142,16 +170,25 @@ export default {
     loadProduct() {
       const id = parseInt(this.$route.params.id);
       this.menuType = this.$route.params.type || "foods";
-
       if (this.menuType === "drinks") {
         this.product = this.allDrinks.find((item) => item.id === id);
       } else {
         this.product = this.allFoods.find((item) => item.id === id);
       }
     },
+    generateMeja() {
+      this.totalMeja = Array.from({ length: 20 }, (_, i) => ({
+        id: i + 1,
+        terisi: Math.random() < 0.2,
+      }));
+    },
+    selectMeja(meja) {
+      if (meja.terisi) return;
+      this.order.noMeja = meja.id;
+    },
     submitOrder() {
       if (!this.order.noMeja) {
-        alert("Pilih nomor meja terlebih dahulu!");
+        this.showToastMessage();
         return;
       }
 
@@ -162,7 +199,13 @@ export default {
       // Reset order
       this.order.jumlah = 1;
       this.order.keterangan = "";
-      this.order.noMeja = "";
+      this.order.noMeja = null;
+    },
+    showToastMessage() {
+      this.showToast = true;
+      setTimeout(() => {
+        this.showToast = false;
+      }, 3000);
     },
   },
 };
@@ -175,5 +218,59 @@ export default {
 .food-detail img:hover {
   transform: scale(1.03);
   box-shadow: 0 0 20px rgba(0,0,0,0.25);
+}
+
+/* Denah Meja */
+.denah-meja {
+  display: grid;
+  grid-template-columns: repeat(5, 60px);
+  gap: 15px;
+}
+.meja {
+  width: 60px;
+  height: 60px;
+  background: #f0f0f0;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+.meja:hover {
+  transform: scale(1.1);
+}
+.meja.selected {
+  background-color: #28a745;
+  color: #fff;
+}
+.meja.occupied {
+  background-color: #dc3545;
+  color: #fff;
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+/* Toast Notifikasi */
+.toast-notif {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  background-color: #ffc107;
+  color: #212529;
+  padding: 15px 20px;
+  border-radius: 10px;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+  font-weight: bold;
+  opacity: 0;
+  transform: translateY(-20px);
+  transition: all 0.3s ease;
+  z-index: 9999;
+}
+.toast-notif.show {
+  opacity: 1;
+  transform: translateY(0);
 }
 </style>

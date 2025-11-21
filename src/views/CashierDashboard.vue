@@ -53,7 +53,7 @@
         <div class="row g-3">
           <div class="col-md-4">
             <div class="card-summary blue">
-              <h6>Omzet Hari Ini</h6>
+              <h6>Penghasilan Hari Ini</h6>
               <h3>{{ formatRupiah(omzet) }}</h3>
               <i class="fas fa-wallet icon"></i>
             </div>

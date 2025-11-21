@@ -33,11 +33,13 @@
           <div class="d-flex flex-column align-items-center gap-4">
             <div>
               <h6 class="text-light">🔐 Login</h6>
-              <qrcode-vue :value="`${baseUrl}/login-cashier`" :size="140" level="H" />
+              <!-- QR Code hanya ke domain utama -->
+              <qrcode-vue :value="baseUrl" :size="140" level="H" />
             </div>
             <div>
               <h6 class="text-light">🍔 Foods</h6>
-              <qrcode-vue :value="`${baseUrl}/foods`" :size="140" level="H" />
+              <!-- QR Code hanya ke domain utama -->
+              <qrcode-vue :value="baseUrl" :size="140" level="H" />
             </div>
           </div>
         </div>
@@ -104,8 +106,10 @@ export default {
       email: "",
       password: "",
       loading: false,
-      backendUrl: "https://backend-kulineran-complited.vercel.app", // ✅ gunakan https://
-      baseUrl: "https://backend-kulineran-complited.vercel.app",    // ✅ gunakan https://
+      backendUrl: "https://backend-kulineran-complited.vercel.app",
+
+      // ✅ QR Code hanya menampilkan URL ini
+      baseUrl: "https://poskulineran.netlify.app"
     };
   },
   methods: {
@@ -121,7 +125,6 @@ export default {
           }),
         });
 
-        // ✅ cek response sebelum parse JSON
         const text = await res.text();
         let data;
         try {
@@ -132,11 +135,9 @@ export default {
 
         if (!res.ok) throw new Error(data.message || "Login gagal");
 
-        // ✅ Simpan token & user
         localStorage.setItem("auth_cashier", data.access_token);
         localStorage.setItem("auth_cashier_info", JSON.stringify(data.user));
 
-        // Redirect ke CashierDashboard
         this.$router.replace({ name: "CashierDashboard" });
       } catch (err) {
         alert(err.message);

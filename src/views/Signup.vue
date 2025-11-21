@@ -1,44 +1,56 @@
 <template>
-  <div class="signup-wrapper">
-    <div class="signup-card">
+  <div class="auth-wrapper">
+    <div class="auth-card">
 
-      <h2 class="signup-title text-center mb-4"> Signup Customer</h2>
+      <h2 class="auth-title mb-4">Daftar Customer</h2>
 
       <form @submit.prevent="signup">
         <div class="mb-3">
-          <label class="form-label text-light">Email</label>
-          <input type="email" v-model="email" class="form-control input-dark" required />
+          <label class="form-label">Email</label>
+          <input 
+            type="email" 
+            v-model="email" 
+            class="form-control"
+            placeholder="Masukkan email"
+            required 
+          />
         </div>
 
         <div class="mb-3">
-          <label class="form-label text-light">Password</label>
-          <input type="password" v-model="password" class="form-control input-dark" required />
+          <label class="form-label">Password</label>
+          <input 
+            type="password" 
+            v-model="password" 
+            class="form-control" 
+            placeholder="Masukkan password"
+            required 
+          />
         </div>
 
-        <button type="submit" class="btn btn-gold w-100" :disabled="loading">
-          Daftar Sekarang
+        <button type="submit" class="btn btn-dark w-100" :disabled="loading">
+          Daftar
         </button>
       </form>
 
-      <p class="mt-3 text-center text-light">
-        Sudah punya akun? 
-        <router-link to="/login" class="gold-link">Login di sini</router-link>
+      <p class="mt-3 text-center text-muted">
+        Sudah punya akun?
+        <router-link to="/login" class="dark-link">Login</router-link>
       </p>
     </div>
 
     <!-- Overlay Loading -->
     <div v-if="loading" class="overlay">
-      <div class="spinner-border text-warning" role="status">
-        <span class="visually-hidden">Loading...</span>
-      </div>
+      <div class="spinner-border text-dark" role="status"></div>
     </div>
 
-    <!-- Popup Akun Berhasil Dibuat -->
+    <!-- Popup Berhasil -->
     <div v-if="successPopup" class="popup-overlay">
       <div class="popup-card">
-        <h3 class="text-gold mb-2">🎉 Akun Berhasil Dibuat!</h3>
-        <p class="text-light">Sekarang kamu bisa login dan mulai menggunakan layanan kami.</p>
-        <button class="btn btn-gold mt-3 w-100" @click="goLogin">Ke Halaman Login</button>
+        <h4 class="text-success mb-2">Akun Berhasil Dibuat</h4>
+        <p class="text-muted">Silakan login untuk melanjutkan.</p>
+        <button class="btn btn-dark w-100 mt-3" @click="goLogin">
+          Ke Login
+        </button>
       </div>
     </div>
   </div>
@@ -58,7 +70,9 @@ export default {
   },
   methods: {
     async signup() {
-      if (!this.email || !this.password) return alert("Email & password wajib diisi!");
+      if (!this.email || !this.password)
+        return alert("Email dan password wajib diisi!");
+
       this.loading = true;
 
       try {
@@ -72,10 +86,10 @@ export default {
         });
 
         const data = await res.json();
-        if (!res.ok) throw new Error(data.message || "Signup gagal");
+        if (!res.ok) throw new Error(data.message);
 
-        // Tampilkan popup berhasil
         this.successPopup = true;
+
       } catch (err) {
         alert(err.message);
       } finally {
@@ -92,122 +106,81 @@ export default {
 </script>
 
 <style scoped>
-/* Background mewah */
-.signup-wrapper {
+/* WRAPPER */
+.auth-wrapper {
   min-height: 100vh;
-  background: radial-gradient(circle at top, #5a381e, #2b1b12 75%);
+  background: #ffffff;
   display: flex;
   justify-content: center;
   align-items: center;
   padding: 25px;
 }
 
-/* Card Signup */
-.signup-card {
+/* CARD */
+.auth-card {
   width: 100%;
-  max-width: 400px;
-  background: rgba(255, 255, 255, 0.04);
-  padding: 30px;
-  border-radius: 14px;
-  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.6);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  backdrop-filter: blur(12px);
-  animation: fadeIn 0.8s ease;
+  max-width: 380px;
+  background: #fff;
+  border-radius: 12px;
+  padding: 28px;
+  border: 1px solid #e5e5e5;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+  animation: fadeIn 0.7s ease;
 }
 
-/* Judul mewah */
-.signup-title {
-  color: #ffcf70;
+/* TITLE */
+.auth-title {
   font-weight: 700;
-  text-shadow: 0 0 12px rgba(255, 180, 60, 0.4);
+  color: #222;
+  text-align: center;
 }
 
-/* Input dark premium */
-.input-dark {
-  background: rgba(255, 255, 255, 0.08);
-  color: #fff;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-}
-.input-dark::placeholder {
-  color: #e0c8a8;
-}
-
-/* Tombol gold */
-.btn-gold {
-  background: linear-gradient(90deg, #c69d3a, #f3d288);
-  color: #2b1b12;
-  border: none;
-  padding: 10px;
-  font-weight: 700;
-  border-radius: 8px;
-  transition: 0.3s ease;
-}
-.btn-gold:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(255, 215, 120, 0.45);
-}
-
-/* Link emas */
-.gold-link {
-  color: #ffcf70 !important;
+/* LINK */
+.dark-link {
+  color: #000;
   font-weight: bold;
   text-decoration: none;
 }
 
-/* Overlay loading */
+/* LOADING */
 .overlay {
   position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background-color: rgba(0,0,0,0.55);
-  display: flex;
-  justify-content: center;
-  align-items: center;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background-color: rgba(0,0,0,0.1);
+  display: flex; justify-content: center; align-items: center;
   z-index: 999;
 }
 
-/* Popup sukses */
+/* POPUP */
 .popup-overlay {
   position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  backdrop-filter: blur(4px);
-  background: rgba(0,0,0,0.55);
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background: rgba(0,0,0,0.35);
   display: flex;
   justify-content: center;
   align-items: center;
-  z-index: 10000;
+  z-index: 1000;
 }
 
 .popup-card {
-  background: #3b2619;
-  padding: 25px;
-  width: 90%;
-  max-width: 360px;
-  border-radius: 14px;
+  background: #fff;
+  width: 90%; max-width: 360px;
+  border-radius: 12px;
+  padding: 22px;
   text-align: center;
-  color: white;
-  border: 1px solid rgba(255, 215, 120, 0.3);
-  box-shadow: 0 0 20px rgba(255, 190, 90, 0.35);
-  animation: popIn 0.4s ease;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.12);
+  animation: popIn 0.3s ease;
 }
 
-.text-gold {
-  color: #ffcf70;
-}
-
-/* Animasi */
 @keyframes fadeIn {
-  from { opacity: 0; transform: translateY(15px); }
+  from { opacity: 0; transform: translateY(10px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
 @keyframes popIn {
-  from { opacity: 0; transform: scale(0.8); }
+  from { opacity: 0; transform: scale(0.85); }
   to { opacity: 1; transform: scale(1); }
 }
 </style>

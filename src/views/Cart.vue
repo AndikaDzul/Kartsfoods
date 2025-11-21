@@ -1,6 +1,5 @@
 <template>
   <div class="container mt-5 cart-page">
-    <!-- Judul & Keranjang -->
     <h3 class="mb-4 text-center">🛒 Keranjang Belanja</h3>
 
     <div v-if="cart.length === 0" class="alert alert-warning text-center shadow-sm">
@@ -40,13 +39,12 @@
               />
             </td>
             <td>
-              <input
-                type="number"
-                v-model.number="item.noMeja"
-                class="form-control form-control-sm"
-                min="1"
-                @change="simpanCart"
-              />
+              <!-- Tampilan nomor meja keren -->
+              <div class="meja-cart">
+                <span class="badge bg-primary" @click="ubahNoMeja(item)">
+                  Meja {{ item.noMeja || '–' }}
+                </span>
+              </div>
             </td>
             <td>
               <input
@@ -94,20 +92,15 @@
         ✅ Beli Sekarang
       </button>
     </div>
-  </div>
 
-  <!-- =============================== -->
-  <!-- MODAL PESANAN BERHASIL DIKIRIM -->
-  <!-- =============================== -->
-  <div v-if="showSuccessModal" class="success-overlay">
-    <div class="success-card animate-pop">
-      <div class="success-icon">✔</div>
-      <h3 class="success-title">Pesanan Berhasil!</h3>
-      <p class="success-message">Pesanan kamu sudah dikirim ke kasir 📢</p>
-
-      <button class="close-btn" @click="closeSuccessModal">
-        Tutup
-      </button>
+    <!-- MODAL PESANAN BERHASIL -->
+    <div v-if="showSuccessModal" class="success-overlay">
+      <div class="success-card animate-pop">
+        <div class="success-icon">✔</div>
+        <h3 class="success-title">Pesanan Berhasil!</h3>
+        <p class="success-message">Pesanan kamu sudah dikirim ke kasir 📢</p>
+        <button class="close-btn" @click="closeSuccessModal">Tutup</button>
+      </div>
     </div>
   </div>
 </template>
@@ -123,27 +116,18 @@ export default {
       user: JSON.parse(localStorage.getItem("user")) || { name: "Guest" },
       qrisUrl: "https://link-qris-kulineran.netlify.app",
       qrisPng: require("@/assets/images/qris.png"),
-
-      // 🎧 Gunakan audio lokal
       successVoiceUrl: require("@/assets/audio/audiopesanan.mp3"),
-
-      // 🔥 State untuk modal
       showSuccessModal: false,
     };
   },
-
   computed: {
     totalHarga() {
       return this.cart.reduce((t, i) => t + i.harga * i.jumlah, 0);
     },
   },
-
   methods: {
     formatRupiah(x) {
-      return new Intl.NumberFormat("id-ID", {
-        style: "currency",
-        currency: "IDR",
-      }).format(x);
+      return new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR" }).format(x);
     },
 
     simpanCart() {
@@ -157,7 +141,15 @@ export default {
       }
     },
 
-    // 🔊 Putar suara sukses
+    // Ubah nomor meja dengan prompt
+    ubahNoMeja(item) {
+      const no = prompt("Masukkan nomor meja:", item.noMeja || "");
+      if (no && parseInt(no) > 0) {
+        item.noMeja = parseInt(no);
+        this.simpanCart();
+      }
+    },
+
     playSuccessSound() {
       const audio = new Audio(this.successVoiceUrl);
       audio.preload = "auto";
@@ -165,7 +157,6 @@ export default {
       audio.play().catch(() => {});
     },
 
-    // 🔥 Modal sukses
     openSuccessModal() {
       this.showSuccessModal = true;
       setTimeout(() => {
@@ -178,11 +169,8 @@ export default {
     },
 
     async beliSekarang() {
-      if (!this.metodePembayaran)
-        return alert("Pilih metode pembayaran!");
-
-      if (this.cart.some((i) => !i.noMeja))
-        return alert("Semua item harus memiliki nomor meja!");
+      if (!this.metodePembayaran) return alert("Pilih metode pembayaran!");
+      if (this.cart.some((i) => !i.noMeja)) return alert("Semua item harus memiliki nomor meja!");
 
       const orderData = {
         customerName: this.user.name || "Guest",
@@ -203,23 +191,16 @@ export default {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(orderData),
         });
-
         if (!res.ok) throw new Error("Backend error");
-
         const savedOrder = await res.json();
 
-        window.dispatchEvent(
-          new CustomEvent("order-placed", { detail: savedOrder })
-        );
+        window.dispatchEvent(new CustomEvent("order-placed", { detail: savedOrder }));
 
         localStorage.removeItem("cart");
         this.cart = [];
         this.metodePembayaran = "";
 
-        // 🔊 Putar suara sukses
         this.playSuccessSound();
-
-        // ⭐ Tampilkan modal keren
         this.openSuccessModal();
 
       } catch (err) {
@@ -236,9 +217,11 @@ export default {
   max-width: 900px;
   margin: auto;
 }
+
 .table-responsive {
   overflow-x: auto;
 }
+
 .qris-image {
   width: 180px;
   height: 180px;
@@ -248,9 +231,28 @@ export default {
 }
 
 /* ========================= */
-/* MODAL KEREN PESANAN */
-/* ========================= */
+/* BADGE NOMOR MEJA */
+.meja-cart .badge {
+  cursor: pointer;
+  font-size: 0.9rem;
+  padding: 0.5rem 0.75rem;
+  transition: 0.3s;
+}
+.meja-cart .badge:hover {
+  transform: scale(1.1);
+  box-shadow: 0 3px 8px rgba(0,0,0,0.2);
+}
+.meja-cart .badge.bg-primary {
+  background-color: #007bff;
+  color: #fff;
+}
+.meja-cart .badge.bg-secondary {
+  background-color: #6c757d;
+  color: #fff;
+}
 
+/* ========================= */
+/* MODAL KEREN PESANAN */
 .success-overlay {
   position: fixed;
   inset: 0;
@@ -261,7 +263,6 @@ export default {
   align-items: center;
   z-index: 9999;
 }
-
 .success-card {
   background: white;
   width: 330px;
@@ -270,7 +271,6 @@ export default {
   text-align: center;
   box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
 }
-
 .success-icon {
   width: 80px;
   height: 80px;
@@ -284,19 +284,16 @@ export default {
   font-size: 40px;
   box-shadow: 0 0 15px rgba(40, 167, 69, 0.7);
 }
-
 .success-title {
   margin-top: 15px;
   font-size: 24px;
   font-weight: 700;
 }
-
 .success-message {
   font-size: 15px;
   color: #666;
   margin-bottom: 20px;
 }
-
 .close-btn {
   background: #28a745;
   color: white;
@@ -307,17 +304,14 @@ export default {
   cursor: pointer;
   transition: 0.2s;
 }
-
 .close-btn:hover {
   background: #218838;
 }
-
 @keyframes pop {
   0% { transform: scale(0.5); opacity: 0; }
   70% { transform: scale(1.1); opacity: 1; }
   100% { transform: scale(1); }
 }
-
 .animate-pop {
   animation: pop 0.3s ease;
 }

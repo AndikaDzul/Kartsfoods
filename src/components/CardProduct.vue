@@ -11,6 +11,7 @@
         <strong>Harga :</strong> <span class="text-success">Rp {{ product.harga }}</span>
       </p>
 
+      <!-- Jumlah Pesanan -->
       <div class="mb-2">
         <label for="jumlah">Jumlah Pesan</label>
         <select v-model="jumlah" class="form-control" id="jumlah">
@@ -18,30 +19,47 @@
         </select>
       </div>
 
+      <!-- Keterangan -->
       <div class="mb-2">
-        <label for="ket">Masukan Keterangan & Nama Pengguna</label>
+        <label for="ket">Masukkan Keterangan & Nama Pengguna</label>
         <textarea
           v-model="keterangan"
           class="form-control"
           id="ket"
-          placeholder="Keterangan spt : Pedes, Nasi Setengah .."
+          placeholder="Keterangan spt : Pedas, Nasi Setengah .."
         ></textarea>
       </div>
 
+      <!-- Denah Meja -->
       <div class="mb-3">
-        <label for="meja">Pilih Nomor Meja</label>
-        <select v-model="noMeja" class="form-control" id="meja">
-          <option disabled value="">-- Pilih Meja --</option>
-          <option v-for="n in totalMeja" :key="n" :value="n">Meja {{ n }}</option>
-        </select>
+        <label>Pilih Nomor Meja</label>
+        <div class="denah-meja mt-2">
+          <div
+            v-for="meja in totalMeja"
+            :key="meja.id"
+            class="meja"
+            :class="{
+              'selected': noMeja === meja.id,
+              'occupied': meja.terisi
+            }"
+            @click="pilihMeja(meja)"
+          >
+            {{ meja.id }}
+          </div>
+        </div>
       </div>
 
-      <button class="btn btn-success w-100" @click="tambahKeKeranjang">
+      <!-- Tombol Pesan -->
+      <button 
+        class="btn btn-success w-100"
+        @click="tambahKeKeranjang"
+        :disabled="!noMeja"
+      >
         🛒 Pesan
       </button>
     </div>
 
-    <!-- Tampilkan isi keranjang -->
+    <!-- Isi Keranjang -->
     <div v-if="cart.length" class="p-3 border-top mt-3">
       <h5>🛍 Isi Keranjang</h5>
       <table class="table table-sm">
@@ -95,6 +113,11 @@
         <strong>Total: Rp {{ totalHarga }}</strong>
       </div>
     </div>
+
+    <!-- Toast Notifikasi -->
+    <div v-if="showToast" class="toast-notif show">
+      ⚠️ Pilih nomor meja terlebih dahulu!
+    </div>
   </div>
 </template>
 
@@ -105,9 +128,10 @@ export default {
     return {
       jumlah: 1,
       keterangan: "",
-      noMeja: "",
-      totalMeja: 20, // bisa diubah sesuai jumlah meja
+      noMeja: null,
+      totalMeja: [],
       cart: [],
+      showToast: false,
     };
   },
   computed: {
@@ -115,14 +139,25 @@ export default {
       return this.cart.reduce((t, i) => t + i.harga * i.jumlah, 0);
     },
   },
+  mounted() {
+    this.loadCart();
+    this.generateMeja();
+  },
   methods: {
+    generateMeja() {
+      // total 20 meja, 20% terisi
+      this.totalMeja = Array.from({ length: 20 }, (_, i) => ({
+        id: i + 1,
+        terisi: Math.random() < 0.2,
+      }));
+    },
+    pilihMeja(meja) {
+      if (meja.terisi) return;
+      this.noMeja = meja.id;
+    },
     tambahKeKeranjang() {
-      if (this.jumlah < 1) {
-        alert("Jumlah harus minimal 1.");
-        return;
-      }
       if (!this.noMeja) {
-        alert("Pilih nomor meja terlebih dahulu!");
+        this.showToastMessage();
         return;
       }
 
@@ -148,12 +183,10 @@ export default {
 
       this.simpanCart();
 
-      alert(`${this.product.nama} (${this.jumlah}x) ditambahkan ke keranjang.`);
-
       // Reset input
       this.jumlah = 1;
       this.keterangan = "";
-      this.noMeja = "";
+      this.noMeja = null;
     },
     hapusItem(index) {
       if (confirm("Yakin ingin menghapus item ini?")) {
@@ -167,16 +200,88 @@ export default {
     loadCart() {
       this.cart = JSON.parse(localStorage.getItem("cart")) || [];
     },
-  },
-  mounted() {
-    this.loadCart();
+    showToastMessage() {
+      this.showToast = true;
+      setTimeout(() => {
+        this.showToast = false;
+      }, 3000);
+    },
   },
 };
 </script>
 
 <style scoped>
 .card {
-  max-width: 600px;
+  max-width: 650px;
   margin: auto;
+}
+
+/* Denah Meja Responsive */
+.denah-meja {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(50px, 1fr));
+  justify-items: center;
+}
+.meja {
+  width: 50px;
+  height: 50px;
+  background: #f0f0f0;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+.meja:hover {
+  transform: scale(1.1);
+}
+.meja.selected {
+  background-color: #28a745;
+  color: #fff;
+  box-shadow: 0 0 10px #28a745;
+}
+.meja.occupied {
+  background-color: #dc3545;
+  color: #fff;
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+/* Toast Notifikasi */
+.toast-notif {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  background-color: #ffc107;
+  color: #212529;
+  padding: 15px 20px;
+  border-radius: 10px;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+  font-weight: bold;
+  opacity: 0;
+  transform: translateY(-20px);
+  transition: all 0.3s ease;
+  z-index: 9999;
+}
+.toast-notif.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Responsive untuk HP */
+@media (max-width: 576px) {
+  .denah-meja {
+    grid-template-columns: repeat(auto-fill, minmax(40px, 1fr));
+    gap: 8px;
+  }
+  .meja {
+    width: 40px;
+    height: 40px;
+    font-size: 0.9rem;
+  }
 }
 </style>
